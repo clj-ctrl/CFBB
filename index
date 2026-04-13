@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>First Principles — CJ Jondonero</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Josefin+Sans:wght@100;200;300;400&family=IBM+Plex+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #EDEADF;
+  --surface: #E4E0D3;
+  --surface2: #D8D3C4;
+  --ink: #1f1c18;
+  --ink2: #3d3830;
+  --ink3: #7a7060;
+  --taupe: #958665;
+  --taupe-lt: #b8a882;
+  --choc: #5B412E;
+  --brick: #8C3A2A;
+  --cream: #F5F2E8;
+  --muted: #8a8070;
+  --border: #C8C2B0;
+  --border2: #B8B2A0;
+  --correct: #4a7c5f;
+  --correct-bg: #ddf0e6;
+  --wrong: #8C3A2A;
+  --wrong-bg: #f5e0db;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: 'Josefin Sans', sans-serif; background: var(--bg); color: var(--ink); min-height: 100vh; line-height: 1.6; font-weight: 300; }
+::selection { background: var(--taupe); color: var(--cream); }
+:focus-visible { outline: 2px solid var(--taupe); outline-offset: 2px; }
+
+/* LAYOUT */
+.site-header { border-bottom: 1px solid var(--border); padding: 28px 0 24px; background: var(--bg); position: sticky; top: 0; z-index: 100; }
+.site-header-inner { max-width: 720px; margin: 0 auto; padding: 0 24px; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.site-title { font-family: 'Josefin Sans', sans-serif; font-size: 15px; font-weight: 100; letter-spacing: 0.38em; text-transform: uppercase; color: var(--ink); }
+.site-title em { color: var(--taupe); font-style: normal; }
+.site-author { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--ink3); letter-spacing: 0.06em; }
+.main { max-width: 720px; margin: 0 auto; padding: 0 24px 100px; }
+
+/* HOME */
+.home-intro { padding: 56px 0 44px; border-bottom: 1px solid var(--border); margin-bottom: 48px; }
+.home-intro h1 { font-family: 'Cormorant Garamond', serif; font-size: clamp(36px, 6vw, 54px); font-weight: 300; line-height: 1.12; margin-bottom: 24px; color: var(--ink); letter-spacing: 0.01em; }
+.home-intro h1 em { color: var(--taupe); font-style: italic; }
+.home-intro p { font-size: 15px; color: var(--ink2); line-height: 1.85; max-width: 560px; margin-bottom: 16px; font-weight: 300; letter-spacing: 0.01em; }
+.home-intro p:last-child { margin-bottom: 0; }
+.author-note { display: flex; align-items: center; gap: 14px; margin-top: 32px; padding-top: 28px; border-top: 1px solid var(--border); }
+.author-initial { width: 36px; height: 36px; background: var(--taupe); display: flex; align-items: center; justify-content: center; font-family: 'Josefin Sans', sans-serif; font-size: 12px; font-weight: 300; letter-spacing: 0.12em; color: var(--bg); flex-shrink: 0; }
+.author-text { font-size: 12px; color: var(--ink3); line-height: 1.6; letter-spacing: 0.02em; }
+.author-text strong { color: var(--ink2); font-weight: 400; }
+
+/* MODULE SECTIONS */
+.modules-label { font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink3); margin-bottom: 20px; }
+.module-section { margin-bottom: 44px; }
+.module-section-title { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 400; color: var(--ink); margin-bottom: 5px; }
+.module-section-desc { font-size: 12px; color: var(--ink3); margin-bottom: 14px; font-weight: 300; letter-spacing: 0.02em; }
+.lesson-list { display: flex; flex-direction: column; gap: 4px; }
+.lesson-btn { background: var(--surface); border: 1px solid var(--border); padding: 15px 18px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; transition: all 0.16s; }
+.lesson-btn:hover { background: var(--surface2); border-color: var(--taupe); transform: translateX(3px); }
+.lesson-btn:active { background: var(--taupe); border-color: var(--taupe); transform: translateX(3px); }
+.lesson-btn.done { border-left: 3px solid var(--taupe); }
+.lesson-btn.done .lb-check { opacity: 1; }
+.lb-left { display: flex; align-items: center; gap: 14px; }
+.lb-num { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--ink3); min-width: 24px; letter-spacing: 0.06em; }
+.lb-title { font-family: 'Josefin Sans', sans-serif; font-size: 12px; font-weight: 300; letter-spacing: 0.06em; color: var(--ink2); }
+.lb-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.lb-check { font-size: 11px; color: var(--taupe); opacity: 0; transition: opacity 0.2s; }
+.lb-arr { font-size: 14px; color: var(--muted); }
+
+/* LESSON VIEW */
+.lesson-view { display: none; padding-top: 40px; }
+.lesson-view.active { display: block; animation: fadeUp 0.25s ease; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+.lesson-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 36px; padding-bottom: 22px; border-bottom: 1px solid var(--border); }
+.back-btn { display: flex; align-items: center; gap: 6px; background: none; border: 1px solid var(--border2); padding: 9px 16px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; cursor: pointer; color: var(--ink3); letter-spacing: 0.08em; transition: all 0.15s; }
+.back-btn:hover { border-color: var(--taupe); color: var(--taupe); }
+.back-btn:active { background: var(--taupe); color: var(--bg); border-color: var(--taupe); }
+.lesson-progress { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; max-width: 300px; }
+.prog-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border2); transition: background 0.2s; }
+.prog-dot.active { background: var(--taupe); }
+.prog-dot.done { background: var(--choc); }
+.lesson-meta { font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink3); margin-bottom: 10px; }
+.lesson-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(26px, 5vw, 38px); font-weight: 300; line-height: 1.2; margin-bottom: 28px; color: var(--ink); letter-spacing: 0.01em; }
+.read-time { display: inline-flex; align-items: center; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--ink3); margin-bottom: 28px; letter-spacing: 0.08em; }
+
+/* LESSON CONTENT */
+.lesson-body { font-size: 15px; font-weight: 300; line-height: 1.9; color: var(--ink2); margin-bottom: 36px; letter-spacing: 0.01em; }
+.lesson-body p { margin-bottom: 18px; }
+.lesson-body p:last-child { margin-bottom: 0; }
+.lesson-body strong { font-weight: 400; color: var(--ink); }
+.lesson-body em { font-style: italic; color: var(--taupe); }
+.lesson-body ul { margin: 8px 0 18px 20px; }
+.lesson-body li { margin-bottom: 8px; }
+.story-block { background: var(--cream); border: 1px solid var(--border); border-left: 3px solid var(--choc); padding: 22px 26px; margin: 26px 0; }
+.story-block .sb-label { font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--taupe); margin-bottom: 12px; }
+.story-block p { font-size: 14px; color: var(--ink2); line-height: 1.8; margin-bottom: 12px; font-weight: 300; }
+.story-block p:last-child { margin-bottom: 0; }
+.highlight-box { background: var(--surface2); border-left: 3px solid var(--taupe); padding: 18px 22px; margin: 26px 0; }
+.highlight-box p { font-size: 14px; color: var(--ink); line-height: 1.75; margin-bottom: 8px; font-weight: 300; }
+.highlight-box p:last-child { margin-bottom: 0; }
+.amber-box { background: var(--cream); border: 1px solid var(--border); border-left: 3px solid var(--taupe-lt); padding: 18px 22px; margin: 26px 0; }
+.amber-box .ab-label { font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--taupe); margin-bottom: 10px; }
+.amber-box p { font-size: 14px; color: var(--ink2); line-height: 1.75; margin-bottom: 8px; font-weight: 300; }
+.amber-box p:last-child { margin-bottom: 0; }
+.section-heading { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 400; color: var(--ink); margin: 38px 0 14px; }
+
+/* LIVE TOOL */
+.live-tool { background: var(--cream); border: 1px solid var(--border); margin: 28px 0; overflow: hidden; }
+.lt-header { background: var(--ink); padding: 14px 22px; display: flex; align-items: center; gap: 10px; }
+.lt-tag { font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--taupe-lt); background: rgba(149,134,101,0.2); padding: 3px 8px; }
+.lt-title { font-family: 'Josefin Sans', sans-serif; font-size: 11px; font-weight: 300; letter-spacing: 0.1em; text-transform: uppercase; color: var(--cream); }
+.lt-body { padding: 22px 24px; }
+.lt-body p { font-size: 13px; color: var(--ink2); margin-bottom: 16px; line-height: 1.7; font-weight: 300; }
+.lt-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.lt-label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--ink3); min-width: 180px; letter-spacing: 0.04em; }
+.lt-val { font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 400; color: var(--taupe); min-width: 80px; }
+input[type=range].lt-range { flex: 1; min-width: 100px; accent-color: var(--taupe); }
+.lt-input { font-family: 'IBM Plex Mono', monospace; font-size: 14px; padding: 8px 12px; border: 1px solid var(--border); background: var(--bg); color: var(--ink); width: 120px; font-size: 16px; }
+.lt-input:focus { outline: none; border-color: var(--taupe); }
+.lt-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-top: 16px; }
+.lt-grid-2 { grid-template-columns: repeat(2,1fr); }
+.lt-metric { background: var(--bg); border: 1px solid var(--border); padding: 14px; }
+.lt-metric-label { font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 5px; }
+.lt-metric-val { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 400; color: var(--ink); }
+.lt-metric-val.positive { color: var(--correct); }
+.lt-metric-val.negative { color: var(--wrong); }
+.lt-metric-val.neutral { color: var(--taupe); }
+.lt-note { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); margin-top: 12px; line-height: 1.6; }
+.lt-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 12px 0; }
+.lt-table th { font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+.lt-table td { padding: 9px 10px; border-bottom: 1px solid var(--border); color: var(--ink2); font-weight: 300; }
+.lt-table tr:last-child td { border-bottom: none; }
+.lt-table td.num { font-family: 'IBM Plex Mono', monospace; font-size: 12px; }
+.lt-table td.pos { color: var(--correct); font-family: 'IBM Plex Mono', monospace; font-size: 12px; }
+.lt-table td.neg { color: var(--wrong); font-family: 'IBM Plex Mono', monospace; font-size: 12px; }
+.lt-table td.bold { font-weight: 400; color: var(--ink); }
+.lt-divider { border: none; border-top: 2px solid var(--border); margin: 4px 0; }
+.lt-btn { padding: 10px 20px; background: var(--taupe); border: 1px solid var(--taupe); color: var(--bg); font-family: 'Josefin Sans', sans-serif; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; transition: all 0.15s; font-weight: 400; margin-top: 12px; }
+.lt-btn:hover { background: var(--choc); border-color: var(--choc); }
+.lt-btn:active { background: var(--brick); border-color: var(--brick); transform: scale(0.98); }
+.lt-select { font-family: 'Josefin Sans', sans-serif; font-size: 13px; font-weight: 300; color: var(--ink); background: var(--bg); border: 1px solid var(--border); padding: 8px 12px; cursor: pointer; appearance: none; -webkit-appearance: none; }
+.lt-select:focus { outline: none; border-color: var(--taupe); }
+
+/* QUIZ */
+.quiz-container { border: 1px solid var(--border); overflow: hidden; margin-top: 36px; }
+.quiz-header { background: var(--ink); border-bottom: 1px solid var(--border); padding: 24px 28px; }
+.quiz-header-label { font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(229,225,215,0.4); margin-bottom: 10px; }
+.quiz-q { font-family: 'Cormorant Garamond', serif; font-size: 19px; font-weight: 300; color: var(--cream); line-height: 1.55; font-style: italic; }
+.quiz-opts { background: var(--cream); }
+.quiz-opt { padding: 15px 24px; border-bottom: 1px solid var(--border); cursor: pointer; display: flex; align-items: flex-start; gap: 14px; font-size: 13px; color: var(--ink2); font-weight: 300; transition: background 0.13s; }
+.quiz-opt:last-child { border-bottom: none; }
+.quiz-opt:hover:not(.locked) { background: var(--surface); }
+.quiz-opt:active:not(.locked) { background: var(--surface2); }
+.quiz-opt.correct { background: var(--correct-bg); border-left: 3px solid var(--correct); color: var(--ink); }
+.quiz-opt.wrong { background: var(--wrong-bg); border-left: 3px solid var(--wrong); color: var(--ink2); }
+.quiz-opt.locked { cursor: default; }
+.opt-badge { width: 20px; height: 20px; border: 1px solid var(--border2); display: flex; align-items: center; justify-content: center; font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--taupe); flex-shrink: 0; margin-top: 1px; }
+.quiz-opt.correct .opt-badge { background: var(--correct); border-color: var(--correct); color: white; }
+.quiz-opt.wrong .opt-badge { background: var(--wrong); border-color: var(--wrong); color: white; }
+.quiz-exp { background: var(--bg); border-top: 1px solid var(--border); padding: 18px 26px; font-size: 13px; color: var(--muted); line-height: 1.75; font-weight: 300; }
+.quiz-exp strong { font-weight: 400; color: var(--ink2); }
+.quiz-counter { font-family: 'IBM Plex Mono', monospace; font-size: 9px; color: var(--ink3); letter-spacing: 0.1em; text-transform: uppercase; padding: 12px 26px; background: var(--surface); border-top: 1px solid var(--border); }
+
+/* SCORE */
+.score-screen { text-align: center; padding: 48px 28px; background: var(--surface); }
+.score-circle { width: 88px; height: 88px; border: 1px solid var(--taupe); display: flex; align-items: center; justify-content: center; margin: 0 auto 22px; flex-direction: column; }
+.score-n { font-family: 'Cormorant Garamond', serif; font-size: 32px; font-weight: 300; color: var(--taupe); line-height: 1; }
+.score-d { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--ink3); margin-top: 3px; letter-spacing: 0.06em; }
+.score-msg { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 400; color: var(--ink); margin-bottom: 6px; }
+.score-sub { font-size: 13px; color: var(--ink3); font-weight: 300; margin-bottom: 28px; letter-spacing: 0.02em; }
+
+/* BUTTONS */
+.btn-primary { display: inline-flex; align-items: center; gap: 8px; padding: 13px 26px; background: var(--taupe); border: 1px solid var(--taupe); font-family: 'Josefin Sans', sans-serif; font-size: 11px; font-weight: 400; letter-spacing: 0.14em; text-transform: uppercase; color: var(--bg); cursor: pointer; transition: all 0.16s; }
+.btn-primary:hover { background: var(--choc); border-color: var(--choc); }
+.btn-primary:active { background: var(--brick); border-color: var(--brick); transform: scale(0.98); }
+.btn-ghost { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; background: none; border: 1px solid var(--border); font-family: 'Josefin Sans', sans-serif; font-size: 11px; font-weight: 300; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink3); cursor: pointer; transition: all 0.16s; }
+.btn-ghost:hover { border-color: var(--taupe); color: var(--taupe); }
+.btn-ghost:active { background: var(--taupe); color: var(--bg); border-color: var(--taupe); transform: scale(0.98); }
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 28px; }
+
+/* NEXT LESSON */
+.next-lesson { background: var(--surface); border: 1px solid var(--border); padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; cursor: pointer; transition: all 0.16s; margin-top: 16px; }
+.next-lesson:hover { background: var(--surface2); border-color: var(--taupe); }
+.next-lesson:active { background: var(--taupe); border-color: var(--taupe); }
+.nl-label { font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink3); margin-bottom: 5px; }
+.nl-title { font-family: 'Josefin Sans', sans-serif; font-size: 13px; font-weight: 300; letter-spacing: 0.04em; color: var(--ink2); }
+.nl-arr { font-size: 18px; color: var(--muted); flex-shrink: 0; }
+
+/* RESPONSIVE */
+@media (max-width: 480px) {
+  .lesson-title { font-size: 26px; }
+  .story-block, .highlight-box, .amber-box { padding: 16px 18px; }
+  .quiz-opt { padding: 13px 18px; }
+  .quiz-header { padding: 18px 20px; }
+  .lt-grid { grid-template-columns: repeat(2,1fr); }
+  .lt-row { flex-direction: column; align-items: flex-start; }
+  .lt-label { min-width: unset; }
+  input[type=range].lt-range { width: 100%; }
+  .lt-input { width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="site-header-inner">
+    <div class="site-title">First <em>Principles</em></div>
+    <div class="site-author">by CJ Jondonero</div>
+  </div>
+</header>
+
+<main class="main">
+
+  <div id="home-view">
+    <div class="home-intro">
+      <h1>The financial fluency<br>nobody gave you.<br><em>Until now.</em></h1>
+      <p>This isn't an MBA. It's the mental models, the vocabulary, and the intuition that let you walk into any room — with a banker, an investor, an analyst — and understand what's actually being said.</p>
+      <p>Five parts. Lessons for concepts. Live tools for practice. Built for people who think for a living and want to stop feeling lost when the numbers come out.</p>
+      <div class="author-note">
+        <div class="author-initial">CJ</div>
+        <div class="author-text"><strong>CJ Jondonero</strong> — real estate advisory and capital markets. I came up through the creative side. I built this because I needed it, and I think most people working in deals do too.</div>
+      </div>
+    </div>
+
+    <div class="modules-label">Eighteen lessons · start anywhere</div>
+
+    <div class="module-section">
+      <div class="module-section-title">Part 1 — How Money Works</div>
+      <div class="module-section-desc">The three financial statements, how they connect, and what they actually tell you.</div>
+      <div class="lesson-list" id="list-0"></div>
+    </div>
+    <div class="module-section">
+      <div class="module-section-title">Part 2 — How Value Gets Created</div>
+      <div class="module-section-desc">What makes something worth more than it cost — and how the market decides.</div>
+      <div class="lesson-list" id="list-1"></div>
+    </div>
+    <div class="module-section">
+      <div class="module-section-title">Part 3 — How Capital Markets Work</div>
+      <div class="module-section-desc">How money flows, what drives pricing, and why interest rates move everything.</div>
+      <div class="lesson-list" id="list-2"></div>
+    </div>
+    <div class="module-section">
+      <div class="module-section-title">Part 4 — How Institutional Investors Think</div>
+      <div class="module-section-desc">Portfolio logic, risk-adjusted return, and why different investors want different things.</div>
+      <div class="lesson-list" id="list-3"></div>
+    </div>
+    <div class="module-section">
+      <div class="module-section-title">Part 5 — Reading the Room</div>
+      <div class="module-section-desc">The ratios, signals, and patterns that tell you how a deal or a company is actually doing.</div>
+      <div class="lesson-list" id="list-4"></div>
+    </div>
+  </div>
+
+  <div id="lesson-view" class="lesson-view">
+    <div class="lesson-nav">
+      <button class="back-btn" onclick="goHome()">← All lessons</button>
+      <div class="lesson-progress" id="lesson-progress"></div>
+    </div>
+    <div class="lesson-meta" id="lesson-meta"></div>
+    <div class="lesson-title" id="lesson-title"></div>
+    <div class="read-time" id="read-time"></div>
+    <div class="lesson-body" id="lesson-body"></div>
+    <div id="tool-zone"></div>
+    <div id="quiz-zone"></div>
+    <div id="nav-zone" style="margin-top:32px;padding-top:28px;border-top:1px solid var(--border);"></div>
+  </div>
+
+</main>
+
+<script>
+const LESSONS = [
+
+  // ── PART 1: HOW MONEY WORKS ──────────────────────────────────────────────────
+  {
+    part: 0,
+    title: "The Income Statement: Are You Actually Making Money?",
+    read: "6 min read",
+    tool: "pl",
+    body: `
+<p>The income statement — also called the profit and loss, or P&L — answers one question: did this business make money over a period of time? It sounds simple. In practice, most people misread it.</p>
+<p>The income statement runs from the top down. Revenue at the top. A series of cost deductions. Profit (or loss) at the bottom. The journey from top to bottom is where all the interesting decisions live.</p>
+
+<div class="section-heading">The structure</div>
+<p><strong>Revenue</strong> is the total money coming in from selling products or services. Nothing has been deducted yet. This is the gross number before costs touch it.</p>
+<p><strong>Cost of Goods Sold (COGS)</strong> are the direct costs of producing what was sold — raw materials, labour on the production line, manufacturing costs. Deduct COGS from revenue and you get <strong>Gross Profit</strong>.</p>
+<p><strong>Operating expenses</strong> are the overhead costs of running the business — rent, salaries, marketing, technology, insurance. These don't change directly with each unit sold. Deduct these from gross profit and you get <strong>Operating Income (EBIT)</strong> — earnings before interest and taxes.</p>
+<p><strong>Interest</strong> is the cost of debt. <strong>Taxes</strong> are what the government takes. Deduct both and you arrive at <strong>Net Income</strong> — the bottom line.</p>
+
+<div class="story-block">
+  <div class="sb-label">Why the top line and bottom line can tell different stories</div>
+  <p>A company can have $50 million in revenue and still be losing money. A company can have $5 million in revenue and be extremely profitable. Revenue tells you scale. Net income tells you efficiency. Gross margin tells you how well the core business converts sales into profit before overhead. Each line reveals something different.</p>
+</div>
+
+<div class="section-heading">What smart readers focus on</div>
+<p><strong>Gross margin</strong> = gross profit ÷ revenue. A company with 70% gross margins keeps 70 cents of every dollar of revenue after direct costs. That remaining 70 cents has to cover all operating expenses and still leave profit. Low gross margins mean the business has very little room for error on overhead.</p>
+<p><strong>Operating margin</strong> = operating income ÷ revenue. This strips out financing decisions (debt interest) and taxes to show how efficiently the core business operates. Two companies with identical revenue can have wildly different operating margins depending on how lean or bloated their cost structure is.</p>
+<p><strong>The gap between operating income and net income</strong> tells you how much the debt load is costing the business. A company with $10M in operating income but $8M in interest expense has very little margin for error.</p>
+
+<div class="section-heading">How this shows up in real life</div>
+<p>When someone says a business is "burning cash," they usually mean net income is negative — costs exceed revenue. When they say a business has "great unit economics," they mean the gross margin is strong even if net income is negative due to high operating expenses from growth investment. These are very different problems.</p>
+
+<div class="amber-box">
+  <div class="ab-label">Terms worth knowing</div>
+  <p><strong>Revenue:</strong> total sales before any deductions.</p>
+  <p><strong>Gross profit:</strong> revenue minus cost of goods sold. First measure of profitability.</p>
+  <p><strong>EBIT:</strong> earnings before interest and taxes. Operating profit.</p>
+  <p><strong>Net income:</strong> the bottom line — what's left after everything.</p>
+  <p><strong>Gross margin:</strong> gross profit as a % of revenue. Measures core business efficiency.</p>
+</div>`,
+    quiz: [
+      { q: "A company has $20M in revenue, $12M in COGS, and $5M in operating expenses. What is the operating income?", opts: ["A) $3M", "B) $8M", "C) $15M", "D) $7M"], correct: 0, exp: "Gross profit = $20M − $12M = $8M. Operating income = $8M − $5M = $3M. Revenue minus COGS gives gross profit. Gross profit minus operating expenses gives operating income (EBIT)." },
+      { q: "A company has 80% gross margins and a 5% operating margin. What does this tell you?", opts: ["A) The business is very efficient overall", "B) The core product is highly profitable but operating expenses are consuming most of the gross profit", "C) The company is losing money", "D) The company has too much debt"], correct: 1, exp: "80% gross margin means the core product is extremely profitable per unit sold. But a 5% operating margin means that after overhead (salaries, rent, marketing), only 5 cents of every revenue dollar remains. The gap reveals that operating expenses are enormous — potentially a sign of heavy growth investment or bloated overhead." },
+      { q: "Company A has $100M revenue and $2M net income. Company B has $20M revenue and $4M net income. Which is more profitable?", opts: ["A) Company A — more revenue", "B) Company B — higher net income", "C) Company B — higher net margin (20% vs 2%)", "D) They are equally profitable"], correct: 2, exp: "Profitability is a rate, not an absolute. Company B's net margin is $4M/$20M = 20%. Company A's net margin is $2M/$100M = 2%. Company B converts far more of each revenue dollar to profit — it is more profitable as a business, even though it generates less total income." },
+      { q: "Why might a company have positive net income but still be running out of cash?", opts: ["A) This is impossible — net income equals cash generation", "B) Net income includes non-cash items like depreciation; actual cash flows can differ significantly", "C) Taxes are paid in advance, reducing cash", "D) COGS is always paid before revenue is received"], correct: 1, exp: "Net income and cash are not the same. Depreciation reduces net income but involves no cash outflow. Revenue may be recognised before cash is collected (accounts receivable). Inventory may be purchased with cash before it's sold. A company can be 'profitable' on paper while running out of actual cash — which is why the cash flow statement exists separately." }
+    ]
+  },
+
+  {
+    part: 0,
+    title: "The Balance Sheet: What You Own, What You Owe",
+    read: "5 min read",
+    tool: null,
+    body: `
+<p>The balance sheet is a snapshot — not a movie. It captures the financial position of a company at a single point in time: what it owns (assets), what it owes (liabilities), and what's left over for shareholders (equity). Unlike the income statement, which covers a period, the balance sheet is always "as of" a specific date.</p>
+<p>The fundamental equation that holds this all together: <strong>Assets = Liabilities + Equity</strong>. This always balances. It has to. If a company borrows money (creates a liability), it also receives cash (creates an asset). If it earns profit (increases equity), it also creates cash or other assets. Every transaction touches both sides.</p>
+
+<div class="section-heading">Assets — what the business owns</div>
+<p><strong>Current assets</strong> are things that will be converted to cash within a year: cash itself, accounts receivable (money owed by customers), and inventory.</p>
+<p><strong>Non-current assets</strong> are long-term: property, equipment, intangibles like patents and brand value, and long-term investments.</p>
+
+<div class="section-heading">Liabilities — what the business owes</div>
+<p><strong>Current liabilities</strong> are obligations due within a year: accounts payable (money owed to suppliers), short-term debt, and accrued expenses.</p>
+<p><strong>Long-term liabilities</strong> are obligations due after a year: long-term debt, deferred tax liabilities, pension obligations.</p>
+
+<div class="section-heading">Equity — what's left</div>
+<p>Equity is the residual. If you sold all assets and paid all liabilities, equity is what shareholders would receive. It includes paid-in capital (money investors put in) and retained earnings (profits accumulated and not paid out as dividends). Equity grows when the company is profitable and shrinks when it loses money or pays dividends.</p>
+
+<div class="story-block">
+  <div class="sb-label">A simple analogy</div>
+  <p>Think of your own balance sheet. Your assets are your house, your car, your savings account, your investments. Your liabilities are your mortgage, your car loan, your credit card balance. Your equity — your net worth — is assets minus liabilities. If your house is worth $600K and your mortgage is $400K, your equity in the house is $200K. Same logic scales to any company.</p>
+</div>
+
+<div class="section-heading">What to look for</div>
+<p><strong>Debt-to-equity ratio</strong> = total debt ÷ total equity. High leverage means a company has financed itself heavily with debt rather than equity. Fine in stable businesses with predictable cash flows (utilities, real estate). Dangerous in volatile businesses (startups, cyclical industries) where income can swing dramatically.</p>
+<p><strong>Current ratio</strong> = current assets ÷ current liabilities. Measures short-term liquidity. A ratio below 1.0 means the company has more short-term obligations than short-term assets to meet them — a potential cash crunch.</p>
+<p><strong>Book value</strong> = total equity from the balance sheet. The accounting value of what shareholders own. Market value (stock price × shares) is often very different from book value, reflecting future earnings expectations.</p>
+
+<div class="amber-box">
+  <div class="ab-label">The core equation</div>
+  <p><strong>Assets = Liabilities + Equity</strong>. Always. Every transaction keeps both sides equal.</p>
+  <p><strong>Equity = Assets − Liabilities</strong>. What shareholders own after all debts are settled.</p>
+</div>`,
+    quiz: [
+      { q: "A company has $80M in assets and $55M in liabilities. What is shareholders' equity?", opts: ["A) $135M", "B) $55M", "C) $25M", "D) $80M"], correct: 2, exp: "Equity = Assets − Liabilities = $80M − $55M = $25M. The fundamental balance sheet equation: Assets = Liabilities + Equity. Rearranged: Equity = Assets − Liabilities." },
+      { q: "A company has current assets of $12M and current liabilities of $18M. What does this signal?", opts: ["A) The company is highly profitable", "B) The company may face short-term cash pressure — it has more near-term obligations than liquid assets", "C) The company has too much inventory", "D) Nothing — current liabilities are always higher than current assets"], correct: 1, exp: "A current ratio below 1.0 ($12M/$18M = 0.67x) means the company has $0.67 in short-term assets for every $1 of short-term obligations. This is a potential liquidity concern — it may need to arrange additional financing or sell assets to meet near-term obligations." },
+      { q: "A company earns $5M in net income and pays $2M in dividends. How does shareholders' equity change?", opts: ["A) Increases by $5M", "B) Decreases by $2M", "C) Increases by $3M (net income minus dividends paid out)", "D) Stays the same"], correct: 2, exp: "Net income of $5M increases retained earnings (part of equity). Dividends of $2M reduce retained earnings (cash leaves the company to shareholders). Net effect: equity increases by $3M. Retained earnings = prior balance + net income − dividends." },
+      { q: "A startup has negative equity (liabilities exceed assets). Is this necessarily a sign of failure?", opts: ["A) Yes — negative equity always means insolvency", "B) Not necessarily — high-growth companies often use debt aggressively and have negative book equity while being operationally strong", "C) Yes — it violates accounting rules", "D) Not applicable — equity cannot be negative"], correct: 1, exp: "Negative book equity can occur when companies take on significant debt to fund growth, buy back shares, or carry accumulated losses from early-stage investment periods. Many successful companies (including some major tech firms) have had negative book equity. Book value is an accounting construct — market value and operating strength are more relevant signals." }
+    ]
+  },
+
+  {
+    part: 0,
+    title: "The Cash Flow Statement: Cash Is King",
+    read: "5 min read",
+    tool: null,
+    body: `
+<p>Of the three financial statements, the cash flow statement is the one that never lies. The income statement can be manipulated through accounting choices. The balance sheet reflects historical costs and estimates. But cash either moved or it didn't. You either have it or you don't.</p>
+<p>The cash flow statement tracks all cash inflows and outflows over a period, divided into three buckets: operating, investing, and financing.</p>
+
+<div class="section-heading">Operating cash flow — the engine</div>
+<p>This is cash generated from the core business activities. It starts with net income and adjusts for non-cash items (like depreciation) and changes in working capital. A business that consistently generates positive operating cash flow is self-sustaining. One that consistently doesn't needs external financing to survive.</p>
+<p>Operating cash flow greater than net income is a good sign — it means the accounting profit is backed by real cash. Operating cash flow less than net income is a warning — profits may be illusory, driven by accounting that doesn't reflect actual cash collection.</p>
+
+<div class="section-heading">Investing cash flow — building for the future</div>
+<p>This captures cash spent on or received from long-term assets: buying equipment, acquiring another company, purchasing or selling investments. Investing cash flow is almost always negative for growing companies — they're spending cash to build capacity. That's fine. What matters is whether the operating engine is strong enough to fund those investments.</p>
+
+<div class="section-heading">Financing cash flow — how the company funds itself</div>
+<p>This captures transactions with the company's capital providers: borrowing money (positive), repaying debt (negative), issuing shares (positive), buying back shares (negative), paying dividends (negative). When operating cash flow can't fund investments, companies turn to financing — issuing debt or equity to bridge the gap.</p>
+
+<div class="story-block">
+  <div class="sb-label">Why profitable companies go bankrupt</div>
+  <p>This happens more often than people realise. A company sells goods on credit — revenue is recognised immediately, but cash doesn't arrive for 90 days. Meanwhile, the company must pay its suppliers, its employees, its rent. The income statement shows profit. The bank account is empty. This is a working capital crisis. Cash flow management is often the difference between a company that survives and one that doesn't.</p>
+</div>
+
+<div class="section-heading">Free cash flow — the number that matters most</div>
+<p>Free cash flow (FCF) = operating cash flow minus capital expenditures. It's the cash left over after maintaining and growing the asset base — the cash available to pay down debt, return to shareholders, or invest in new opportunities. FCF is the closest thing to the real earnings of a business. Many sophisticated investors focus on FCF multiples rather than P/E ratios.</p>
+
+<div class="amber-box">
+  <div class="ab-label">The one question the cash flow statement answers</div>
+  <p><strong>Where did the cash come from and where did it go?</strong> If operating cash flow is negative, the business is consuming cash. If free cash flow is strong and growing, the business is generating real value.</p>
+</div>`,
+    quiz: [
+      { q: "A company has $8M in net income but only $2M in operating cash flow. What might explain the gap?", opts: ["A) The company paid too many dividends", "B) Revenue is being recognised before cash is collected — customers aren't paying quickly", "C) The company invested heavily in equipment", "D) Taxes reduced net income significantly"], correct: 1, exp: "When net income significantly exceeds operating cash flow, the most common explanation is accounts receivable growth — the company is recognising revenue on credit sales but hasn't collected the cash yet. This is a working capital issue. If customers slow their payments, operating cash flow suffers even as the income statement looks healthy." },
+      { q: "An investing cash flow of negative $40M most likely indicates:", opts: ["A) The company is losing money", "B) The company is spending on long-term assets like equipment, acquisitions, or investments", "C) The company repaid $40M of debt", "D) The company paid $40M in dividends"], correct: 1, exp: "Negative investing cash flow means cash is going out to purchase long-term assets. This is normal and expected for growing companies investing in capacity. Capital expenditures, acquisitions, and long-term investments all appear here as outflows." },
+      { q: "Free cash flow = operating cash flow minus what?", opts: ["A) Net income", "B) Dividends paid", "C) Capital expenditures", "D) Debt repayments"], correct: 2, exp: "FCF = Operating Cash Flow − Capital Expenditures. It represents the cash generated after maintaining and growing the asset base. Debt repayments and dividends appear in financing cash flow, not in the FCF calculation." },
+      { q: "A company has positive net income, negative operating cash flow, and positive financing cash flow. What is most likely happening?", opts: ["A) The company is in excellent financial health", "B) The company is raising external financing (debt or equity) to fund operations because the business isn't generating enough cash on its own", "C) The company is paying down debt rapidly", "D) The company recently sold a major asset"], correct: 1, exp: "Positive financing cash flow means money is coming in from lenders or investors. Negative operating cash flow means the business isn't generating enough cash from operations. Together: the company is alive because of external capital, not because the business itself is self-sustaining. This is a warning sign if it persists." }
+    ]
+  },
+
+  {
+    part: 0,
+    title: "How the Three Statements Connect",
+    read: "4 min read",
+    tool: null,
+    body: `
+<p>The three financial statements aren't three separate documents. They're three views of the same underlying reality — a business earning money, spending money, and changing its financial position over time. Understanding how they connect is what separates people who can read financials from people who can only look at them.</p>
+
+<div class="section-heading">Net income flows into both other statements</div>
+<p>The income statement produces net income at the bottom. That net income flows directly into the balance sheet — it increases retained earnings, which is part of equity. The same net income is also the starting point for the operating section of the cash flow statement, which then adjusts for non-cash items to arrive at actual cash generated.</p>
+
+<div class="section-heading">The cash flow statement reconciles the cash line</div>
+<p>The ending cash balance on the cash flow statement equals the cash line on the balance sheet. If a company starts the year with $10M in cash and generates $8M in net cash across all three cash flow sections, the balance sheet at year-end shows $18M in cash. The statements must agree on this number.</p>
+
+<div class="section-heading">Balance sheet changes drive cash flow adjustments</div>
+<p>When accounts receivable increases (customers owe more than before), that's cash not yet collected — it reduces operating cash flow even though revenue was recognised. When inventory increases, cash was spent to build it — another reduction. When accounts payable increases, suppliers haven't been paid yet — that temporarily conserves cash. These working capital changes connect the balance sheet to the cash flow statement directly.</p>
+
+<div class="highlight-box">
+  <p><strong>The three-statement summary:</strong></p>
+  <p>Income statement → shows profitability over a period. Net income flows to retained earnings (balance sheet) and starts the cash flow reconciliation.</p>
+  <p>Balance sheet → snapshot of financial position. Changes between two periods drive the working capital adjustments in operating cash flow.</p>
+  <p>Cash flow statement → shows actual cash movement. Ending cash equals the cash on the balance sheet.</p>
+</div>
+
+<div class="story-block">
+  <div class="sb-label">Why this matters in practice</div>
+  <p>When you see a company with $20M in revenue growth but no growth in operating cash flow, you check the balance sheet — accounts receivable has ballooned, meaning customers aren't paying. When a company reports strong profits but its equity is shrinking, you check the cash flow statement — dividends or share buybacks are distributing capital out. The three statements check each other.</p>
+</div>
+
+<div class="amber-box">
+  <div class="ab-label">The connecting threads</div>
+  <p>Net income → retained earnings (balance sheet equity) → starting point for operating cash flow.</p>
+  <p>Working capital changes (balance sheet) → adjustments in operating cash flow.</p>
+  <p>Ending cash (cash flow statement) = cash line on the balance sheet.</p>
+</div>`,
+    quiz: [
+      { q: "A company's accounts receivable increases by $5M over the year. How does this affect operating cash flow?", opts: ["A) Increases operating cash flow by $5M", "B) Decreases operating cash flow by $5M", "C) Has no effect on operating cash flow", "D) Increases net income by $5M"], correct: 1, exp: "An increase in accounts receivable means revenue was recognised (income statement) but cash wasn't collected. In the cash flow statement reconciliation, an increase in accounts receivable is subtracted from net income — it reduced actual cash generation. Cash came in less than profit suggests." },
+      { q: "A company's retained earnings increased by $6M over the year and it paid $2M in dividends. What was net income?", opts: ["A) $4M", "B) $6M", "C) $8M", "D) $2M"], correct: 2, exp: "Retained earnings change = Net income − Dividends. $6M = Net income − $2M. Net income = $8M. This is how the income statement and balance sheet connect through retained earnings." },
+      { q: "The cash flow statement shows ending cash of $15M. The balance sheet shows cash of $12M. What needs to happen?", opts: ["A) Nothing — they don't need to agree", "B) The statements have an error — they must agree; ending cash flow must equal balance sheet cash", "C) The $3M difference represents non-cash income", "D) One statement is more accurate than the other"], correct: 1, exp: "The ending cash balance on the cash flow statement must equal the cash line on the balance sheet. They are the same number viewed from two angles. If they don't agree, there is an error somewhere in the statements." },
+      { q: "Depreciation is added back to net income in operating cash flow. Why?", opts: ["A) Depreciation is a source of cash for the company", "B) Depreciation reduces net income but involves no actual cash outflow — the cash was spent when the asset was purchased", "C) Depreciation is paid to the government as a tax", "D) Depreciation only appears on the balance sheet"], correct: 1, exp: "Depreciation is a non-cash charge. It reduces net income by recognising the 'wearing out' of assets over time — but no cash changes hands in the period of the depreciation charge. The cash was spent when the asset was originally purchased. Adding it back to net income converts accounting profit back toward actual cash generated." }
+    ]
+  },
+
+  // ── PART 2: HOW VALUE GETS CREATED ────────────────────────────────────────────
+  {
+    part: 1,
+    title: "EBITDA: The Number That Runs Every Deal Conversation",
+    read: "5 min read",
+    tool: "ebitda",
+    body: `
+<p>Walk into any deal meeting — M&A, private equity, real estate — and within five minutes someone will say EBITDA. It stands for Earnings Before Interest, Taxes, Depreciation, and Amortisation. But what it actually represents is a clean measure of operating profitability, stripped of financing decisions and accounting conventions.</p>
+
+<div class="section-heading">Why strip these things out?</div>
+<p><strong>Interest</strong> reflects how a company chose to finance itself — with lots of debt or very little. Strip it out and you can compare two companies with identical businesses but different capital structures on equal footing.</p>
+<p><strong>Taxes</strong> vary by jurisdiction, structure, and timing. Strip them out to compare companies across geographies or structures.</p>
+<p><strong>Depreciation and amortisation</strong> are non-cash charges that reduce accounting profit but don't reflect cash going out the door in that period. Strip them out to approximate how much cash the business actually generates from operations.</p>
+<p>What's left — EBITDA — is the closest accounting approximation to operating cash earnings. It's not perfect. But it's the universal language of deals.</p>
+
+<div class="section-heading">EBITDA multiples</div>
+<p>Once you have EBITDA, the most common valuation tool is the EBITDA multiple: <strong>Enterprise Value ÷ EBITDA</strong>. If a company generates $10M in EBITDA and comparable companies are trading at 8x EBITDA, the implied enterprise value is $80M.</p>
+<p>Multiples vary enormously by industry and growth profile. A high-growth SaaS company might trade at 20x+ EBITDA. A stable industrial business might trade at 5-7x. A luxury hotel portfolio in a prime market might trade at 12-16x. The multiple reflects what buyers are willing to pay for each dollar of earnings — and embedded in that price is their expectation of future growth.</p>
+
+<div class="story-block">
+  <div class="sb-label">What moves the multiple</div>
+  <p>Two companies with identical EBITDA can have very different enterprise values. One grows at 25% annually and the other at 3%. One has recurring subscription revenue; the other sells one-off projects. One has pricing power; the other competes purely on price. The multiple is the market's judgement on quality — sustainability, growth, competitive moat. Higher quality earns a higher multiple.</p>
+</div>
+
+<div class="section-heading">EBITDA's limitations</div>
+<p>EBITDA ignores capital expenditure — the real cash a business must spend to maintain its assets. A manufacturer that needs to spend $8M a year replacing equipment has very different economics than a software company with near-zero capex, even if both show the same EBITDA. This is why sophisticated buyers often prefer <strong>EBITDA minus capex</strong>, which approaches free cash flow.</p>
+
+<div class="amber-box">
+  <div class="ab-label">Terms worth knowing</div>
+  <p><strong>EBITDA:</strong> operating earnings before interest, taxes, depreciation, and amortisation.</p>
+  <p><strong>EV/EBITDA multiple:</strong> enterprise value divided by EBITDA. The standard deal valuation metric.</p>
+  <p><strong>EBITDA margin:</strong> EBITDA as a % of revenue. Higher = more operationally efficient.</p>
+</div>`,
+    quiz: [
+      { q: "A company has EBITDA of $12M and comparable transactions are at 9x EBITDA. What is the implied enterprise value?", opts: ["A) $12M", "B) $9M", "C) $108M", "D) $21M"], correct: 2, exp: "Enterprise Value = EBITDA × Multiple = $12M × 9 = $108M. This is the standard EBITDA multiple calculation. The multiple is applied to EBITDA to arrive at the value of the entire business (enterprise value, before adjusting for debt and cash)." },
+      { q: "Why is interest excluded from EBITDA?", opts: ["A) Interest is not a real cost", "B) To allow comparison of businesses with different capital structures — one may use lots of debt, another very little", "C) Interest is included in depreciation", "D) Tax law requires its exclusion"], correct: 1, exp: "Two identical businesses — same products, same customers, same operational performance — might have very different interest expenses if one is financed with debt and the other with equity. EBITDA strips out interest so the underlying operating business can be compared fairly, independent of financing choices." },
+      { q: "Company A has EBITDA of $5M and trades at 12x. Company B has EBITDA of $5M and trades at 6x. What most likely explains the difference?", opts: ["A) Company A has more debt", "B) Company A is growing faster, has better margins, or more recurring revenue — the market values it more highly per dollar of earnings", "C) Company B is more profitable", "D) They are in different countries"], correct: 1, exp: "Same EBITDA, very different multiples. The multiple reflects perceived quality: growth rate, revenue predictability, competitive position, margin trajectory. 12x vs 6x tells you the market believes Company A's earnings are worth paying twice as much for — likely because they're growing faster, more defensible, or more predictable." },
+      { q: "Why do sophisticated buyers often look at 'EBITDA minus capex' rather than just EBITDA?", opts: ["A) Capex reduces taxes, creating a distortion", "B) EBITDA ignores capital expenditure — the real cash businesses must spend to maintain assets — which can be enormous in asset-heavy industries", "C) Capex is always equal to depreciation", "D) Banks require it for loan approvals"], correct: 1, exp: "EBITDA adds back depreciation, which is the accounting recognition of asset wear. But the actual cash to replace those assets (capex) is real and recurring. A capital-intensive business spending $8M/year on maintenance capex has far less real earnings power than a software business spending $200K. EBITDA minus capex approximates free cash flow more accurately." }
+    ]
+  },
+
+  {
+    part: 1,
+    title: "Valuation Multiples: How the Market Prices Things",
+    read: "5 min read",
+    tool: "multiples",
+    body: `
+<p>Every time someone buys or sells a business, a property, or a stake in a company, they're implicitly using a valuation multiple — a ratio that converts a measure of performance into a price. Understanding multiples is understanding how value gets assigned in markets.</p>
+
+<div class="section-heading">The logic of a multiple</div>
+<p>A multiple is essentially how many years of earnings you're willing to pay for an asset today. If you pay 10x EBITDA, you're paying 10 years of current earnings. The reason people pay more than 1x — more than one year's earnings — is that they expect those earnings to grow, continue, or be more certain than alternatives.</p>
+<p>A higher multiple = more confidence in future growth or less risk. A lower multiple = less confidence, more risk, or slower expected growth.</p>
+
+<div class="section-heading">Common multiples</div>
+<p><strong>EV/EBITDA</strong> — enterprise value divided by EBITDA. The most common in M&A and private markets. Strips out capital structure and non-cash charges.</p>
+<p><strong>P/E (Price-to-Earnings)</strong> — share price divided by earnings per share. Used for public companies. Affected by capital structure (interest) and taxes, unlike EBITDA multiples.</p>
+<p><strong>Price-to-Revenue (P/S)</strong> — used for high-growth companies with no profits yet. Paying a multiple of revenue when there are no earnings assumes future profitability.</p>
+<p><strong>Cap Rate (real estate)</strong> — NOI divided by property value. The inverse of an EBITDA multiple. A 6% cap rate = paying approximately 16.7x NOI. Lower cap rate = higher multiple = higher value per dollar of income.</p>
+
+<div class="section-heading">What drives multiples up or down</div>
+<p>Growth rate is the biggest driver. A business growing at 30% annually commands a far higher multiple than one growing at 3% — investors are paying for the future, not just the present. Predictability matters too: recurring subscription revenue is worth more per dollar than project-based revenue. Competitive position matters: a business that can raise prices without losing customers earns a premium over one in a commoditised market.</p>
+<p>Macro conditions matter enormously. When interest rates are low, the cost of capital is low, and investors are willing to pay more for future cash flows. Rising rates compress multiples across all asset classes — the same earnings become less valuable when the discount rate rises.</p>
+
+<div class="story-block">
+  <div class="sb-label">Comparable companies analysis</div>
+  <p>The most common way practitioners use multiples is by looking at comparable companies or transactions: What did similar businesses sell for? What multiple are comparable public companies trading at? If five comparable hotel assets sold for 13-16x EBITDA in the past 18 months, that's your anchor range. The art is in judging whether your asset deserves the top or bottom of that range — and why.</p>
+</div>
+
+<div class="amber-box">
+  <div class="ab-label">Key principle</div>
+  <p>Multiples are relative, not absolute. A 15x EV/EBITDA means nothing without knowing what comparable companies trade at, what the growth rate is, and what interest rates are doing. Always interpret multiples in context.</p>
+</div>`,
+    quiz: [
+      { q: "A property generates $3.5M in NOI. The market cap rate is 6%. What is the implied value?", opts: ["A) $21M", "B) $35M", "C) $58.3M", "D) $3.5M"], correct: 2, exp: "Value = NOI / Cap Rate = $3.5M / 0.06 = $58.3M. A 6% cap rate is equivalent to paying approximately 16.7x NOI. Lower cap rates mean higher values per dollar of income." },
+      { q: "Why do high-growth SaaS companies trade at higher EV/Revenue multiples than mature industrial companies?", opts: ["A) SaaS companies have more assets", "B) Investors pay more for growth — high-growth recurring revenue implies much higher future earnings that justify a premium today", "C) Industrial companies have more debt", "D) Revenue multiples don't apply to industrial companies"], correct: 1, exp: "Valuation multiples embed growth expectations. A SaaS company growing revenue at 40% with high gross margins will have much higher earnings in 3-5 years. Investors pay for that future, not just the present. A mature industrial company with 2% growth doesn't offer that trajectory — so the market pays less per dollar of current revenue." },
+      { q: "Interest rates rise sharply. What happens to EBITDA multiples, all else equal?", opts: ["A) They rise — more cash available for acquisitions", "B) They fall — higher discount rates reduce the present value of future earnings", "C) They are unaffected — multiples only reflect business fundamentals", "D) They rise for real assets and fall for financial assets"], correct: 1, exp: "When interest rates rise, the discount rate used to value future cash flows also rises. Higher discount rates reduce the present value of those future earnings, compressing what buyers will pay today. This is why rising rates reliably reduce multiples across public equities, private businesses, and real estate simultaneously." },
+      { q: "Two companies have the same EV/EBITDA multiple but very different P/E ratios. What might explain this?", opts: ["A) They are in different industries", "B) They have very different capital structures — the one with more debt will have higher interest expense, reducing earnings per share relative to EBITDA", "C) One has more employees", "D) One has higher revenue"], correct: 1, exp: "EBITDA is before interest; earnings are after. Two identical businesses — same EBITDA, same multiple — with very different debt levels will have very different net incomes after interest expense. High debt → high interest → low earnings → high P/E. Low debt → low interest → higher earnings → lower P/E. The EV/EBITDA multiple equalises for this; P/E does not." }
+    ]
+  },
+
+  {
+    part: 1,
+    title: "DCF Intuition: Why a Dollar Tomorrow Is Worth Less Than a Dollar Today",
+    read: "6 min read",
+    tool: "dcf",
+    body: `
+<p>The discounted cash flow model — DCF — is the foundation of all financial valuation. You don't need to be able to build one in Excel. But you need to understand the logic, because it shapes how every sophisticated investor thinks about what something is worth.</p>
+<p>The core premise is simple: a dollar received in the future is worth less than a dollar received today. Why? Because you could take that dollar today and invest it — in a risk-free government bond, in the stock market, in something. By waiting, you're giving up that opportunity. The further in the future the cash flow, the less it's worth today. This is the time value of money.</p>
+
+<div class="section-heading">The discount rate</div>
+<p>To convert future cash flows into today's value, you apply a <strong>discount rate</strong> — the rate of return you require to justify waiting. If you require a 10% annual return, you'd pay $90.9 today for $100 received in one year ($100 / 1.10). For $100 received in two years: $100 / (1.10)² = $82.6. For $100 in ten years: $100 / (1.10)¹⁰ = $38.6.</p>
+<p>The discount rate encodes risk. High-risk cash flows deserve a high discount rate — meaning you pay less for them today because there's a meaningful chance they won't materialise. Low-risk, predictable cash flows deserve a lower discount rate — you'll pay more because you're confident they'll arrive.</p>
+
+<div class="section-heading">Terminal value — the bulk of the number</div>
+<p>In most DCF models, you project cash flows for 5-10 years explicitly, then calculate a "terminal value" — the value of all cash flows beyond that horizon. In many models, terminal value represents 60-80% of the total enterprise value. This is both the power and the danger of DCF: most of the value comes from an assumption about what happens far in the future.</p>
+<p>Small changes in the discount rate or the terminal growth rate assumption can dramatically change the output. A model that assumes 3% perpetual growth vs 1% can produce a 40% difference in value. This sensitivity is why practitioners always run DCF analysis alongside comparable multiples — they serve as a sanity check on each other.</p>
+
+<div class="story-block">
+  <div class="sb-label">What the DCF really tells you</div>
+  <p>Rather than using DCF to arrive at a precise number, sophisticated practitioners use it to understand what assumptions the current market price implies. If a stock is trading at $50, you can build a DCF and ask: what growth rate and margin assumptions would justify $50? If those assumptions seem wildly optimistic, the stock is probably overvalued. If they seem conservative, it might be undervalued. DCF is a framework for testing assumptions, not a calculator for certainty.</p>
+</div>
+
+<div class="section-heading">Connecting to multiples</div>
+<p>EBITDA multiples and DCF are doing the same thing from different angles. An 8x EBITDA multiple is implicitly a DCF — it reflects the market's discount rate and growth assumptions compressed into a single ratio. When someone says a deal is "pricing in 10% growth," they're describing the DCF logic embedded in the multiple.</p>
+
+<div class="amber-box">
+  <div class="ab-label">The two inputs that drive everything</div>
+  <p><strong>Discount rate:</strong> the required return. Higher discount rate = lower value today. Encodes risk.</p>
+  <p><strong>Growth rate:</strong> how fast cash flows will grow. Higher growth = higher value. Drives the terminal value.</p>
+</div>`,
+    quiz: [
+      { q: "You expect to receive $1,000 in 3 years. Your required return is 8% annually. Approximately how much is that worth today?", opts: ["A) $1,000", "B) $926", "C) $794", "D) $680"], correct: 2, exp: "Present Value = $1,000 / (1.08)³ = $1,000 / 1.2597 = $794. The further in the future a cash flow, and the higher the discount rate, the less it is worth today. This is the fundamental time value of money calculation." },
+      { q: "Two identical businesses are valued using DCF. Business A has a 12% discount rate; Business B has an 8% discount rate. Which is worth more today?", opts: ["A) Business A — higher discount rate means higher returns", "B) Business B — lower discount rate means future cash flows are discounted less, producing a higher present value", "C) They are worth the same", "D) Cannot be determined without growth rates"], correct: 1, exp: "A lower discount rate means you divide future cash flows by a smaller number, producing a higher present value. Business B's future earnings are 'worth more' today because the required return is lower. Lower discount rate = less aggressive discounting = higher valuation. This is why low interest rate environments inflate asset prices." },
+      { q: "In a typical DCF, terminal value represents 60-80% of total enterprise value. What risk does this create?", opts: ["A) None — terminal value is always accurate", "B) Small changes in terminal growth rate assumptions can dramatically change the total valuation output", "C) It makes the model too conservative", "D) It means the first 5 years of cash flows are irrelevant"], correct: 1, exp: "When most of the value comes from assumptions about what happens beyond the explicit forecast period, the model is highly sensitive to those assumptions. A 1% change in terminal growth rate can swing enterprise value by 20-30%. This is why DCF must always be compared against market multiples — and why anyone who gives you a precise DCF number without sensitivity analysis isn't being rigorous." },
+      { q: "What does it mean when analysts say a stock is 'pricing in' 15% growth?", opts: ["A) The company has committed to 15% growth", "B) Working backwards from the current stock price through a DCF model implies you must assume 15% growth to justify that price", "C) The stock will definitely grow 15%", "D) The company's P/E ratio divided by its growth rate is 15"], correct: 1, exp: "This is reverse DCF — instead of using assumptions to calculate value, you use the current price to infer what assumptions the market is making. If the stock price only makes sense if you assume 15% annual growth, the stock is 'pricing in' that growth. If you think 15% is achievable, buy it. If you think it's too optimistic, don't." }
+    ]
+  },
+
+  // ── PART 3: HOW CAPITAL MARKETS WORK ─────────────────────────────────────────
+  {
+    part: 2,
+    title: "Equity vs Debt Markets: Two Ways to Raise Money",
+    read: "5 min read",
+    tool: null,
+    body: `
+<p>Every company, government, and major project that needs capital has two fundamental options: borrow it (debt markets) or sell ownership (equity markets). These two markets are enormous, interconnected, and operate on completely different logic. Understanding both is essential to understanding how money actually moves through the economy.</p>
+
+<div class="section-heading">Debt markets — lending at scale</div>
+<p>When you deposit money at a bank, the bank lends it out. When companies need billions, they issue bonds — essentially IOUs sold to large investors with a promised interest rate and repayment date. Governments do the same: US Treasury bonds are the largest, safest debt market in the world.</p>
+<p>Debt is finite. You lend $X at Y% for Z years. At the end, you get your principal back. The upside is capped at the interest rate. The downside is default — the borrower can't pay. Credit rating agencies (Moody's, S&P, Fitch) assess that default risk and assign ratings that determine the interest rate borrowers must pay.</p>
+<p><strong>Investment grade</strong> (BBB- and above): lower risk, lower yield. <strong>High yield / junk bonds</strong> (below BBB-): higher risk, higher yield. The spread between these categories — and between corporate bonds and government bonds — reflects real-time market pricing of credit risk.</p>
+
+<div class="section-heading">Equity markets — selling ownership</div>
+<p>When a company sells shares, it's selling a fractional claim on future profits and the residual value of the business. There's no fixed repayment. Shareholders have unlimited upside if the company thrives and can lose everything if it fails. In exchange for this risk, equity investors expect higher returns than debt holders.</p>
+<p>Public equity markets (stock exchanges) allow anyone to buy and sell those ownership stakes continuously. Private equity markets involve direct ownership stakes in companies not listed on public exchanges — typically with longer holding periods, less liquidity, and higher return targets to compensate.</p>
+
+<div class="highlight-box">
+  <p><strong>The fundamental trade-off:</strong> Debt offers predictability and priority — you get paid first, but your upside is capped. Equity offers unlimited upside — but you get paid last if things go wrong, and you might get nothing.</p>
+</div>
+
+<div class="section-heading">How they interact</div>
+<p>When interest rates rise, bond prices fall (yields and prices move inversely). Rising yields make bonds more attractive relative to stocks — potentially pulling capital out of equities. This is one reason rising rates typically pressure stock prices. When credit spreads widen (corporate bonds demand more premium over government bonds), it signals increasing risk aversion — and tends to predict economic slowdowns.</p>
+
+<div class="amber-box">
+  <div class="ab-label">Terms worth knowing</div>
+  <p><strong>Bond yield:</strong> the annual return on a bond. Rises when bond prices fall.</p>
+  <p><strong>Credit spread:</strong> the extra yield corporate bonds demand over government bonds. Wider spread = more perceived risk.</p>
+  <p><strong>IPO (Initial Public Offering):</strong> when a private company first sells shares on a public stock exchange.</p>
+</div>`,
+    quiz: [
+      { q: "A company is rated BB by S&P. Is it investment grade?", opts: ["A) Yes — BB is a strong rating", "B) No — investment grade requires BBB- or higher; BB is high yield ('junk')", "C) Yes — any double-letter rating is investment grade", "D) It depends on the industry"], correct: 1, exp: "Investment grade begins at BBB- (S&P) or Baa3 (Moody's). BB is below this threshold — technically 'speculative grade' or 'high yield,' commonly called junk bonds. The distinction matters enormously: many institutional investors (pension funds, insurance companies) are restricted to investment grade instruments only, creating a cliff in demand at the BBB-/BB boundary." },
+      { q: "Bond yields rise from 4% to 6%. What happens to existing bond prices?", opts: ["A) They rise proportionally", "B) They fall — bond prices and yields move inversely", "C) They are unaffected — coupons are fixed", "D) They rise because income is higher"], correct: 1, exp: "Bond prices and yields have an inverse relationship. A bond paying a 4% coupon becomes less attractive when new bonds offer 6% — its price must fall to make its effective yield competitive with new issuances. This is the fundamental mechanics of fixed income: when rates rise, existing bond prices fall." },
+      { q: "Why do equity investors accept the risk of getting paid last in a liquidation?", opts: ["A) They don't — equity investors have priority over debt", "B) Because they have unlimited upside — if the company succeeds, shareholders capture all value above what's owed to creditors", "C) Regulatory requirements", "D) Equity investors receive higher interest payments"], correct: 1, exp: "Equity's junior position in the capital structure (paid after all debt) is compensated by unlimited upside. Debt holders are capped at their interest rate — they don't share in exceptional success. Equity holders capture everything above the debt repayment. Higher risk (junior position, potential zero recovery) is compensated by higher potential return." },
+      { q: "Credit spreads widen significantly. What does this typically signal?", opts: ["A) Economic confidence is rising", "B) Increasing risk aversion — investors are demanding more compensation to hold corporate vs government debt, often a leading indicator of economic stress", "C) Government bonds are becoming riskier", "D) Equity markets are outperforming"], correct: 1, exp: "Widening credit spreads mean corporate borrowers must pay significantly more than the risk-free government rate. This reflects rising perceived credit risk — investors are nervous about defaults. Historically, significant spread widening has been a reliable leading indicator of recessions or financial stress. Credit markets often price risk before equity markets react." }
+    ]
+  },
+
+  {
+    part: 2,
+    title: "Interest Rates: The Price of Money",
+    read: "6 min read",
+    tool: "rates",
+    body: `
+<p>Interest rates are the single most powerful lever in global finance. They influence everything: the cost of a mortgage, the value of a startup, the price of gold, the level of the stock market, the pace of economic growth. Understanding how they work — and why they move — is foundational to understanding almost everything else in finance.</p>
+
+<div class="section-heading">What is an interest rate?</div>
+<p>At the most basic level, an interest rate is the price of borrowing money. Like any price, it's set by supply (how much money is available to lend) and demand (how much people and companies want to borrow). But in modern economies, central banks — the Federal Reserve in the US, the Bank of England in the UK, the ECB in Europe — intervene to set short-term rates as a tool of economic policy.</p>
+<p>The central bank's policy rate is the anchor from which all other rates derive. Mortgage rates, corporate bond rates, savings account rates — all of them are some spread above the central bank rate, adjusted for risk and duration.</p>
+
+<div class="section-heading">The yield curve</div>
+<p>Normally, longer-term loans carry higher interest rates than short-term loans — you demand more to lock up your money for longer, and more compensation for the additional uncertainty of the future. Plotting rates against maturity gives you the yield curve. A normal yield curve slopes upward: 3-month rate < 2-year rate < 10-year rate.</p>
+<p>When the yield curve <strong>inverts</strong> — short-term rates exceed long-term rates — it's a powerful economic signal. Investors are accepting lower rates for long-term lending because they expect rates will fall in the future (i.e., the economy will weaken and the central bank will cut). An inverted yield curve has preceded almost every US recession in modern history.</p>
+
+<div class="section-heading">Why rates affect everything</div>
+<p>Higher rates raise the cost of borrowing for everyone: consumers borrow less, buy fewer homes and cars; companies borrow less, invest less; governments pay more on their debt. Aggregate demand slows. Inflation — which central banks are often trying to control — tends to fall.</p>
+<p>Higher rates also change the maths of asset valuation. As we discussed with DCF: higher discount rate = lower present value of future cash flows = lower prices for stocks, real estate, and other assets. This is the transmission mechanism from interest rates to asset prices that every investor must understand.</p>
+
+<div class="story-block">
+  <div class="sb-label">2022 as a case study</div>
+  <p>The Federal Reserve raised rates from near-zero to over 5% in 18 months — one of the fastest tightening cycles in history. The result was textbook: mortgage rates doubled, housing affordability collapsed, tech stocks (whose valuations were most sensitive to discount rates, given far-future cash flow assumptions) dropped 50-80%. Real estate cap rates rose, compressing property values. Corporate borrowing costs jumped. The entire rate rise played out exactly as theory predicts.</p>
+</div>
+
+<div class="amber-box">
+  <div class="ab-label">Terms worth knowing</div>
+  <p><strong>Fed Funds Rate:</strong> the US central bank's policy rate. The anchor of US interest rate markets.</p>
+  <p><strong>Yield curve:</strong> the plot of interest rates across different maturities. Normal = upward sloping. Inverted = short rates above long rates.</p>
+  <p><strong>Real interest rate:</strong> the nominal rate minus inflation. What matters for economic behaviour.</p>
+</div>`,
+    quiz: [
+      { q: "The Fed raises rates by 100 basis points (1%). What is the most likely effect on 30-year mortgage rates?", opts: ["A) They fall — lower central bank rates help borrowers", "B) They rise — all borrowing costs tend to rise when the central bank rate rises", "C) They are unaffected — mortgage rates are set independently", "D) They stay flat for 12 months before adjusting"], correct: 1, exp: "Mortgage rates are anchored to long-term government bond yields, which are influenced by (but not identical to) the Fed Funds Rate. When the central bank raises rates to fight inflation, the entire yield curve tends to shift upward. Mortgage rates, corporate bond rates, and consumer loan rates all rise, increasing the cost of borrowing throughout the economy." },
+      { q: "The yield curve inverts — 3-month Treasury yields exceed 10-year Treasury yields. What does this signal?", opts: ["A) Short-term rates are always higher than long-term rates", "B) Investors expect rates to fall in the future, typically because they expect economic weakness — historically a reliable recession indicator", "C) The government is borrowing too much short-term debt", "D) Inflation is accelerating"], correct: 1, exp: "Inversion means investors are accepting lower rates for 10-year money than for 3-month money. This only makes sense if they expect short-term rates to fall significantly over the next decade — i.e., they expect the central bank to cut rates in response to economic weakness. Yield curve inversion has preceded every US recession in the past 50+ years." },
+      { q: "Real interest rates are -2% (nominal rate 3%, inflation 5%). What does this mean for borrowers?", opts: ["A) Borrowers are paying more in real terms", "B) Borrowers are being paid to borrow — inflation is eroding the real value of their debt faster than interest accrues", "C) This is impossible — real rates cannot be negative", "D) Borrowers pay 5% effective interest rate"], correct: 1, exp: "Negative real rates mean the inflation rate exceeds the nominal interest rate. A borrower paying 3% interest while inflation runs at 5% is actually seeing the real value of their debt shrink at 2% per year. This is highly stimulative — it incentivises borrowing and investment because money borrowed today will be repaid with 'cheaper' future dollars." },
+      { q: "Interest rates rise significantly. You own a stock whose value is based on large profits 8 years from now. What happens to your stock's value today?", opts: ["A) It rises — higher rates signal a stronger economy", "B) It falls — higher discount rates reduce the present value of distant future cash flows more severely", "C) It is unaffected — stock values depend only on company fundamentals", "D) It depends on the dividend yield"], correct: 1, exp: "Cash flows far in the future are the most sensitive to discount rate changes. An 8-year-out cash flow discounted at 10% vs 6% is dramatically different in present value terms. Long-duration assets — including high-growth companies whose value is mostly in distant future earnings — are most negatively affected by rising discount rates. This is why growth stocks fell so sharply in 2022 when rates rose rapidly." }
+    ]
+  },
+
+  {
+    part: 2,
+    title: "How Money Flows from Institutions to Deals",
+    read: "5 min read",
+    tool: null,
+    body: `
+<p>When a $200M real estate deal closes, where did that money come from? When a private equity firm buys a company, whose capital is at risk? When a startup raises a Series B, who are those investors? The answer almost always involves institutional investors — pension funds, endowments, sovereign wealth funds, insurance companies — and a layer of intermediaries who put that capital to work.</p>
+
+<div class="section-heading">The institutional investors</div>
+<p><strong>Pension funds</strong> manage retirement savings for millions of workers. They have enormous, predictable long-term liabilities (pension payments decades from now) and invest accordingly — favouring stable, long-duration assets. They are often the largest single category of investor in private equity and real estate.</p>
+<p><strong>Endowments</strong> (universities, foundations) invest their permanent capital to generate annual returns that fund operations — typically targeting 5-7% annual distributions. Yale and Harvard's endowment models pioneered heavy allocation to alternative assets (private equity, real estate, hedge funds) in the 1980s-90s and dramatically outperformed traditional stock/bond portfolios.</p>
+<p><strong>Sovereign wealth funds</strong> invest a nation's surplus capital — oil revenues, trade surpluses. GIC (Singapore), ADIA (Abu Dhabi), Norway's Government Pension Fund are among the world's largest investors. They have very long time horizons and significant appetite for illiquid alternatives.</p>
+<p><strong>Insurance companies</strong> collect premiums and invest them until claims are paid. They require predictable, credit-quality income streams — heavily in investment-grade bonds, with some real estate and alternatives.</p>
+
+<div class="section-heading">The intermediaries</div>
+<p>Most institutional investors don't invest directly in individual deals — they don't have the operational capacity to evaluate hundreds of opportunities. Instead they allocate capital to <strong>general partners</strong>: private equity firms, real estate operators, hedge funds, venture firms. These GPs raise funds from institutional LPs, deploy the capital into deals, and return proceeds plus profits.</p>
+<p>The LP/GP model creates layers. A pension fund (LP) invests in a private equity fund (GP manages it). That PE fund buys a company (the target). The pension fund is three steps removed from the underlying asset — but its capital ultimately powers the deal.</p>
+
+<div class="story-block">
+  <div class="sb-label">Why this matters for deals</div>
+  <p>Understanding the capital stack behind a deal changes how you pitch it. If your LP is a pension fund, they care about steady distributions, low volatility, and a defensible risk story — not just maximum IRR. If it's an endowment, they may have a longer time horizon and more tolerance for illiquidity. If it's a family office, decision-making is faster and more relationship-driven. The same deal, framed differently for each audience.</p>
+</div>
+
+<div class="amber-box">
+  <div class="ab-label">Terms worth knowing</div>
+  <p><strong>LP (Limited Partner):</strong> the investor providing capital to a fund.</p>
+  <p><strong>GP (General Partner):</strong> the manager deploying that capital and making investment decisions.</p>
+  <p><strong>Allocation:</strong> the percentage of a portfolio dedicated to a given asset class or strategy.</p>
+  <p><strong>Dry powder:</strong> committed but undeployed capital sitting with GPs waiting for the right deals.</p>
+</div>`,
+    quiz: [
+      { q: "A pension fund allocates 8% of its $50B portfolio to real estate. How much capital does it direct toward real estate?", opts: ["A) $800M", "B) $4B", "C) $8B", "D) $400M"], correct: 1, exp: "$50B × 8% = $4B. This is how institutional allocation works — percentage targets applied to a total portfolio. A 1% shift in allocation at a $50B pension fund moves $500M in and out of an asset class. This is why institutional investor sentiment shifts can move entire markets." },
+      { q: "Why do most institutional investors invest through GPs rather than directly into deals?", opts: ["A) Regulatory requirements prevent direct investment", "B) GPs offer better returns guaranteed", "C) Institutions lack the operational capacity to evaluate hundreds of individual opportunities — GPs provide specialised deal expertise at scale", "D) Direct investment is always riskier than fund investment"], correct: 2, exp: "A pension fund managing $50B cannot build the expertise to evaluate hundreds of individual private equity deals, real estate transactions, and venture investments. GPs specialise in specific strategies and provide institutional investors access to those deal flows, diligence, and portfolio management that they couldn't replicate internally cost-effectively." },
+      { q: "A sovereign wealth fund has a 30-year investment horizon and no near-term liquidity needs. How does this affect its investment strategy?", opts: ["A) It forces conservative, liquid investments only", "B) It allows higher allocation to illiquid alternatives where the illiquidity premium provides higher returns over time", "C) It requires a 100% bond portfolio", "D) It has no effect on strategy"], correct: 1, exp: "Long time horizons and no near-term liquidity needs are an enormous competitive advantage in investing. The SWF can lock up capital in illiquid private equity, infrastructure, and real estate for 10+ years and collect the illiquidity premium that shorter-horizon investors can't access. This is why endowments and SWFs consistently outperform more liquidity-constrained institutions." },
+      { q: "Dry powder at private equity firms reaches record levels. What does this signal for deal markets?", opts: ["A) Deal activity will slow — firms have too much money", "B) Competitive pressure on deal pricing — firms with committed capital need to deploy it, often driving up prices", "C) Returns will improve — more capital means better deals", "D) Institutional investors are reducing allocations"], correct: 1, exp: "When PE firms have raised large funds but haven't deployed the capital, they face pressure from LPs to put money to work (GPs earn fees on deployed capital and must return capital within fund timelines). This competitive pressure to deploy tends to drive up deal prices as multiple firms bid for the same opportunities. Record dry powder often correlates with expensive deal markets." }
+    ]
+  },
+
+  // ── PART 4: HOW INSTITUTIONAL INVESTORS THINK ────────────────────────────────
+  {
+    part: 3,
+    title: "Portfolio Theory: Why Diversification Actually Works",
+    read: "5 min read",
+    tool: "portfolio",
+    body: `
+<p>In 1952, a 25-year-old PhD student named Harry Markowitz published a paper that changed investing forever. His insight: it's not enough to pick good individual investments. How those investments relate to each other — how they move together or against each other — determines the risk and return of the whole portfolio. This became modern portfolio theory.</p>
+
+<div class="section-heading">The core idea: correlation</div>
+<p>Correlation measures how two assets move in relation to each other. A correlation of +1 means they move in perfect lockstep. A correlation of -1 means they move in perfect opposition. A correlation of 0 means they move independently.</p>
+<p>The insight: combining two assets that don't move in lockstep reduces portfolio risk without necessarily sacrificing return. If asset A loses 20% in a recession while asset B gains 10%, holding both cushions the portfolio loss. You've reduced the swing — the volatility — without necessarily reducing the average return.</p>
+<p>This is why diversification is described as "the only free lunch in finance." You genuinely get something for nothing — lower risk at the same expected return — simply by combining assets intelligently.</p>
+
+<div class="section-heading">Risk-adjusted return</div>
+<p>Sophisticated investors don't just ask "what return did I get?" They ask "what return did I get per unit of risk?" The <strong>Sharpe ratio</strong> = (portfolio return − risk-free rate) ÷ portfolio volatility. A higher Sharpe ratio means you're earning more return per unit of risk taken — more efficient capital allocation.</p>
+<p>A portfolio earning 15% with very high volatility might have a lower Sharpe ratio than a portfolio earning 10% with low volatility. The smoother portfolio might actually be better for many investors' purposes — particularly those with fixed future liabilities (pension funds).</p>
+
+<div class="section-heading">Asset classes and their roles</div>
+<p>Each major asset class plays a role in portfolio construction: equities for growth, bonds for stability and income, real estate for inflation protection and income, commodities as an inflation hedge, cash for liquidity. Alternative assets (private equity, hedge funds, infrastructure) are added for return enhancement or further diversification.</p>
+<p>The strategic allocation — how much in each bucket — is the most important investment decision a long-term investor makes. Studies consistently show that asset allocation explains more than 90% of portfolio performance variation over time. Security selection — picking the right stock or bond within each category — explains less than 10%.</p>
+
+<div class="amber-box">
+  <div class="ab-label">Terms worth knowing</div>
+  <p><strong>Correlation:</strong> how two assets move in relation to each other. Lower correlation = more diversification benefit.</p>
+  <p><strong>Sharpe ratio:</strong> return per unit of risk. Higher = more efficient portfolio.</p>
+  <p><strong>Asset allocation:</strong> the strategic split of capital across asset classes. The most important portfolio decision.</p>
+  <p><strong>Volatility:</strong> how much an investment's value fluctuates. Proxy for risk in most models.</p>
+</div>`,
+    quiz: [
+      { q: "Two assets both return 10% annually. Asset A has high volatility; Asset B has low volatility. Assuming you need to meet future fixed obligations, which is preferable and why?", opts: ["A) Asset A — higher volatility offers more upside", "B) Asset B — lower volatility means more predictable outcomes, which better matches fixed future obligations", "C) They are identical — same average return", "D) Asset A — volatility and return are always positively correlated"], correct: 1, exp: "For investors with fixed future obligations (pension payments, endowment distributions), volatility is a genuine problem — a severe drawdown at the wrong time can prevent meeting those obligations even if the long-run average return is identical. Lower volatility at the same expected return is unambiguously better for these investors. Asset B wins." },
+      { q: "You add a new asset class to your portfolio that has the same expected return as the existing portfolio but a correlation of -0.3. What happens to the portfolio?", opts: ["A) Return increases by the asset's return", "B) Risk decreases without reducing expected return — the low correlation provides diversification benefit", "C) Both risk and return decrease", "D) The Sharpe ratio decreases"], correct: 1, exp: "A negative correlation asset moving somewhat opposite to the existing portfolio smooths overall portfolio volatility. Because the expected return is unchanged, but volatility falls, the Sharpe ratio improves. This is Markowitz's 'free lunch' — adding an imperfectly correlated asset genuinely reduces portfolio risk without sacrificing expected return." },
+      { q: "Asset allocation accounts for 90%+ of portfolio performance variation over time. What does this imply?", opts: ["A) Picking the right stocks is the most important decision", "B) The decision of how much to put in equities vs bonds vs real assets matters far more than which specific equities to pick", "C) Past performance determines future returns", "D) Costs are the most important factor"], correct: 1, exp: "Research consistently shows that the strategic allocation across asset classes — not security selection within them — explains the vast majority of long-term performance differences between institutional portfolios. Being in the right asset classes (having enough equity in a bull market, enough bonds in a bear market) matters more than which specific stocks or bonds you pick within those classes." },
+      { q: "A pension fund has guaranteed benefit payments to retirees 15 years from now. Which portfolio characteristic matters most?", opts: ["A) Maximising return regardless of volatility", "B) Matching the duration and nature of the liabilities — ensuring assets will cover obligations when they come due", "C) Minimising fees at all costs", "D) Maximum diversification across as many assets as possible"], correct: 1, exp: "This is liability-driven investing (LDI). A pension fund's primary objective is meeting its obligations — not maximising return in isolation. The portfolio must be structured so assets will be available and sufficient when liabilities come due. Taking excessive risk for return can be disastrous if a market correction hits right when payments are due. Asset-liability matching is the core discipline." }
+    ]
+  },
+
+  {
+    part: 3,
+    title: "Risk-Adjusted Return: How Smart Investors Actually Measure Success",
+    read: "5 min read",
+    tool: null,
+    body: `
+<p>Naive investors measure success by return: "I made 20% this year." Sophisticated investors measure success by risk-adjusted return: "I made 20% — but how much risk did I take to get there?" Two portfolios with identical returns can be dramatically different in quality.</p>
+
+<div class="section-heading">Types of risk</div>
+<p><strong>Market risk (systematic risk)</strong> is the risk that affects all assets in a market — a recession, a financial crisis, a pandemic. You can't diversify this away. You can only decide how much market risk to take.</p>
+<p><strong>Idiosyncratic risk (specific risk)</strong> is the risk specific to a single company, property, or investment — a bad management decision, a product recall, a construction defect. This risk can be diversified away by holding many uncorrelated investments. Most financial theory assumes sophisticated investors hold diversified portfolios, so they only need compensation for market risk, not specific risk.</p>
+<p><strong>Liquidity risk</strong> is the risk that you can't sell when you need to — or can only sell at a severe discount. Illiquid investments (private equity, real estate, private credit) charge an illiquidity premium: higher expected returns to compensate for the inability to exit quickly.</p>
+<p><strong>Credit risk</strong> is the risk that a borrower doesn't repay. Bond markets price this continuously through yield spreads above the risk-free rate.</p>
+<p><strong>Duration risk</strong> is the sensitivity of a bond or other fixed-income instrument to interest rate changes. Longer-duration bonds are more sensitive to rate movements — they carry more risk in rising rate environments.</p>
+
+<div class="section-heading">The risk premium</div>
+<p>Every form of risk commands a premium — extra return above the risk-free rate to compensate investors for bearing it. The equity risk premium is the extra return stocks provide over government bonds over long periods (~5-7% historically in the US). The illiquidity premium is the extra return private assets provide over comparable public ones. The credit premium is the extra yield corporate bonds provide over government bonds.</p>
+<p>Understanding risk premia is understanding where returns actually come from. When a PE firm promises 18% returns, they're offering a combination of the equity risk premium, the illiquidity premium, and the leverage effect — each a distinct, quantifiable source of return.</p>
+
+<div class="story-block">
+  <div class="sb-label">The question every sophisticated investor asks</div>
+  <p>"Am I being adequately compensated for this risk?" If a private equity investment promises 14% IRR and public market equivalents (liquid, comparable risk) offer 11%, the illiquidity premium is 3% — is that enough to justify locking up capital for 10 years? Different investors answer this differently based on their liquidity needs and opportunity cost.</p>
+</div>
+
+<div class="amber-box">
+  <div class="ab-label">Key risk types</div>
+  <p><strong>Market risk:</strong> can't be diversified away. Must be accepted or reduced by moving to lower-risk assets.</p>
+  <p><strong>Idiosyncratic risk:</strong> can be diversified away. No compensation expected for taking it.</p>
+  <p><strong>Illiquidity premium:</strong> extra return for accepting inability to exit. Only valuable if you genuinely don't need liquidity.</p>
+</div>`,
+    quiz: [
+      { q: "You hold a single stock that doubles in value. Your friend holds 50 stocks, one of which doubles — but their portfolio returns 12%. Who is the better investor?", opts: ["A) You — the single stock doubled", "B) Impossible to determine from return alone — the question is how much risk each took", "C) Your friend — diversification is always better", "D) You — concentration is always rewarded"], correct: 1, exp: "A single stock doubling is one outcome — but holding one stock is enormously risky. The distribution of outcomes ranges from 0% to extraordinary returns. Holding 50 stocks reduces that variance significantly. Without knowing the risk taken, return alone doesn't tell you who made the better investment decision. Risk-adjusted return is the only fair comparison." },
+      { q: "An investor requires an 8% illiquidity premium to invest in private real estate. Another investor accepts 3%. What might explain the difference?", opts: ["A) The first investor is more sophisticated", "B) The first investor has shorter time horizons or higher near-term liquidity needs — illiquidity is more costly for them", "C) Returns are always identical regardless of premium required", "D) The second investor is taking more risk"], correct: 1, exp: "Illiquidity is only costly if you might need the money. A sovereign wealth fund with no near-term obligations can accept 3% illiquidity premium — being locked up for 10 years costs them little. A family office that may need capital for other opportunities in 3 years demands 8% — a significant premium for the real constraint illiquidity places on them." },
+      { q: "A bond's yield is 2% above comparable government bonds. This represents:", opts: ["A) The bond's total return", "B) The credit spread — compensation for the risk that the issuer might default", "C) The inflation premium", "D) The bond's duration risk premium"], correct: 1, exp: "The spread above the government bond rate is the credit spread — market pricing of default risk. A 2% credit spread means investors demand 2 percentage points of extra yield to hold this corporate bond instead of risk-free government debt. Wider spreads = more perceived risk = cheaper bond prices. Spreads contract when confidence rises and widen when risk aversion increases." },
+      { q: "Why does idiosyncratic risk not command a premium in an efficient market?", opts: ["A) It does — all risk is compensated", "B) Because it can be eliminated for free through diversification — investors holding diversified portfolios don't bear it, so there's no compensation for it", "C) Regulators prohibit pricing specific risk", "D) Idiosyncratic risk doesn't affect returns"], correct: 1, exp: "If a risk can be eliminated simply by holding more assets — at essentially zero cost — no rational investor would pay to avoid it or demand compensation for bearing it. They'd just diversify it away. Only risks that survive diversification (market risk) deserve compensation. This is a core insight from CAPM — only systematic risk is priced." }
+    ]
+  },
+
+  {
+    part: 3,
+    title: "How Pension Funds, Endowments, and Family Offices Think Differently",
+    read: "5 min read",
+    tool: null,
+    body: `
+<p>The same investment opportunity looks completely different depending on who's evaluating it. A 10-year private equity fund with a 15% IRR target might be perfect for an endowment, too illiquid for a family office, too risky for an insurance company, and exactly right for a sovereign wealth fund. The investor's own nature — their liabilities, time horizon, governance, and return needs — determines which opportunities make sense.</p>
+
+<div class="section-heading">Pension funds — matching liabilities</div>
+<p>Pension funds have specific, quantifiable future obligations: pension payments to retirees over decades. Their primary job is ensuring assets will cover those liabilities when due. This drives liability-driven investing — structuring the portfolio to match the timing and nature of future payments. They tend toward stable, income-generating assets (bonds, real estate, infrastructure) with meaningful but not excessive equity allocation. Volatility is their enemy when liabilities are near-term.</p>
+<p>They are also enormous — the largest pension funds manage hundreds of billions. This means they can't be nimble; they move markets when they rebalance. And they face governance constraints: investment decisions go through committees, consultants, and boards. Speed is not their strength.</p>
+
+<div class="section-heading">Endowments — perpetuity mindset</div>
+<p>University and foundation endowments are designed to last forever — in perpetuity. Their investment horizon is literally infinite. This changes everything. They can hold illiquid assets for decades. They can wait out market cycles. The Yale and Harvard endowment models built their edge precisely on this — allocating heavily to illiquid alternatives that shorter-horizon investors couldn't hold.</p>
+<p>They spend roughly 5-7% of their portfolio annually on operations. They need to earn at least that plus inflation to maintain real purchasing power. This requires meaningful return, which drives alternative asset allocation.</p>
+
+<div class="section-heading">Family offices — speed and relationships</div>
+<p>Family offices manage the wealth of ultra-high-net-worth families. The range is enormous — from $50M single-family offices to multi-billion multi-family offices. Their advantage is speed and flexibility: no committee, no investment consultant required, no regulatory constraints on concentration. A family office can commit $50M to a deal in a week if they trust the sponsor.</p>
+<p>Their disadvantage is capacity: smaller teams mean less due diligence bandwidth. They rely more on relationship trust than institutional analytical rigour. In real estate and private equity, family offices are often the fastest and most flexible LP source — and relationships are the primary currency.</p>
+
+<div class="section-heading">Insurance companies — income certainty above all</div>
+<p>Insurance companies collect premiums and invest them until claims are paid. Their investment mandate is strict: capital preservation, predictable income, and matching the duration of their liabilities (insurance policies). They invest heavily in investment-grade bonds, with limited alternative exposure. They cannot take significant illiquidity or equity risk — a severe loss might impair their ability to pay claims.</p>
+
+<div class="highlight-box">
+  <p><strong>The single most important question for any institutional investor:</strong> What are my liabilities? How long until I need this money? What volatility can I actually absorb? The answers determine the strategy — not a general preference for returns.</p>
+</div>`,
+    quiz: [
+      { q: "A 10-year illiquid private equity fund is being marketed to four investors: a pension fund paying retirees in 2 years, a 200-year-old university endowment, a family office with no known liquidity needs, and an insurance company with 3-year policy durations. Who is the best fit?", opts: ["A) Pension fund — they need the highest returns", "B) University endowment — perpetual time horizon means illiquidity is not a constraint", "C) Insurance company — they have the most capital", "D) Family office — they are the most flexible"], correct: 1, exp: "A 10-year illiquid fund is ideal for investors with no near-term liquidity needs. The university endowment with a perpetual time horizon is the perfect fit — they can hold indefinitely and collect the full illiquidity premium. The pension fund (payments due in 2 years), insurance company (3-year policy durations), and even the family office (unknown needs) face more liquidity constraints." },
+      { q: "Why do endowments outperform pension funds in private equity over long periods, despite both being sophisticated institutional investors?", opts: ["A) Endowments have better managers", "B) Endowments have no near-term liabilities, allowing them to commit to longer lock-up periods and access the best long-duration funds", "C) Pension funds are restricted from private equity by law", "D) Endowments pay lower fees"], correct: 1, exp: "Endowments can commit to 10-15 year fund structures that pension funds often cannot, given pension payment obligations. The best private equity funds have significant demand and can be selective about LPs — they prefer LPs who won't face liquidity pressure during downturns and won't need early distributions. Endowments, with infinite time horizons and no forced liquidation risk, are ideal LPs and get access to top-quartile funds." },
+      { q: "A family office can commit to a deal in 5 days. A pension fund takes 6 months. What explains the difference?", opts: ["A) Family offices have more capital", "B) Governance — pension funds require committee approvals, consultant reviews, and board sign-offs; family offices have concentrated decision-making authority", "C) Pension funds are more risk-averse", "D) Regulatory requirements mandate long review periods for pension funds"], correct: 1, exp: "Speed of decision is entirely a governance issue. A family office might have one or two decision-makers who know the sponsor, understand the deal, and can act immediately. A public pension fund must present to an investment committee, get approval from an investment consultant, potentially go to the board, and comply with fiduciary documentation requirements. The process, not risk aversion, creates the timeline difference." },
+      { q: "An insurance company's investment committee is presented with a 20% IRR private equity deal. Why might they decline despite the return?", opts: ["A) 20% IRR is too low for insurance companies", "B) The illiquidity and equity risk are inconsistent with their need to preserve capital and generate predictable income to meet insurance claim obligations", "C) Insurance companies cannot invest in private equity legally", "D) They prefer to invest directly rather than through funds"], correct: 1, exp: "Insurance companies must be able to pay claims. Their investment mandate prioritises capital preservation and income predictability over return maximisation. A 10-year illiquid private equity investment — even one with a 20% IRR target — creates potential scenarios where they cannot access capital when needed. The risk profile is fundamentally incompatible with their obligations, regardless of the attractive return." }
+    ]
+  },
+
+  // ── PART 5: READING THE ROOM ─────────────────────────────────────────────────
+  {
+    part: 4,
+    title: "Financial Ratios That Actually Matter",
+    read: "6 min read",
+    tool: "ratios",
+    body: `
+<p>Financial analysis is largely the art of asking the right questions. Ratios are the shorthand — quick calculations that surface the right questions faster than reading through every line of a financial statement. Every analyst, lender, and investor has a set of ratios they reach for first. Here are the ones that actually matter in most deal and business contexts.</p>
+
+<div class="section-heading">Profitability ratios</div>
+<p><strong>Gross margin</strong> = gross profit ÷ revenue. How much of each sale dollar survives after direct costs. High gross margin = pricing power or low production cost. Low gross margin = competitive pressure or high input costs.</p>
+<p><strong>EBITDA margin</strong> = EBITDA ÷ revenue. Operating efficiency after overhead. Comparable across companies and capital structures.</p>
+<p><strong>Return on equity (ROE)</strong> = net income ÷ shareholders' equity. How efficiently management generates profit from shareholders' invested capital. Higher is better — but can be inflated by high leverage (borrowing reduces equity, making the ratio look better).</p>
+<p><strong>Return on assets (ROA)</strong> = net income ÷ total assets. How efficiently the company uses its asset base to generate profit. Less distorted by capital structure than ROE.</p>
+
+<div class="section-heading">Liquidity ratios</div>
+<p><strong>Current ratio</strong> = current assets ÷ current liabilities. Can the company meet near-term obligations? Below 1.0 is a warning. Above 2.0 might indicate inefficient use of working capital.</p>
+<p><strong>Quick ratio</strong> = (cash + receivables) ÷ current liabilities. More conservative than current ratio — strips out inventory which may be slow to convert to cash.</p>
+
+<div class="section-heading">Leverage ratios</div>
+<p><strong>Debt-to-EBITDA</strong> = total debt ÷ EBITDA. The most common leverage measure in deal finance. 3x is moderate for most industries; 6x+ is highly leveraged. Lenders typically set debt covenants at specific levels.</p>
+<p><strong>Interest coverage</strong> = EBIT ÷ interest expense. How many times over can operating earnings cover interest payments? Below 1.5x is distressed. Above 3x is comfortable for most lenders.</p>
+
+<div class="section-heading">Efficiency ratios</div>
+<p><strong>Days Sales Outstanding (DSO)</strong> = (accounts receivable ÷ revenue) × 365. How long it takes to collect payment from customers. Rising DSO is a warning — customers are paying slower.</p>
+<p><strong>Days Payable Outstanding (DPO)</strong> = (accounts payable ÷ COGS) × 365. How long the company takes to pay suppliers. Higher DPO is beneficial for cash flow — but can signal cash pressure or strained supplier relationships.</p>
+<p><strong>Inventory turnover</strong> = COGS ÷ average inventory. How efficiently inventory is being managed. Low turnover might mean obsolete or slow-moving stock.</p>
+
+<div class="amber-box">
+  <div class="ab-label">The most important ratios by context</div>
+  <p><strong>For lenders:</strong> Debt/EBITDA, interest coverage, current ratio.</p>
+  <p><strong>For equity investors:</strong> EBITDA margin, ROE, revenue growth, free cash flow yield.</p>
+  <p><strong>For deal professionals:</strong> EBITDA margin, Debt/EBITDA, working capital dynamics.</p>
+</div>`,
+    quiz: [
+      { q: "A company has $40M in current assets and $55M in current liabilities. What is the current ratio and what does it indicate?", opts: ["A) 1.375 — healthy liquidity position", "B) 0.73 — the company has more short-term obligations than short-term assets, a potential liquidity concern", "C) 0.73 — excellent leverage position", "D) 1.375 — the company has too much cash"], correct: 1, exp: "Current ratio = $40M / $55M = 0.73. Below 1.0 means current liabilities exceed current assets — the company's short-term obligations outpace its liquid assets. This doesn't mean immediate crisis (companies also have credit lines and other liquidity sources) but it warrants investigation. How is the company funding the gap?" },
+      { q: "Company A has 40% EBITDA margins. Company B has 12% EBITDA margins. Both are in the same industry. What's the most important follow-up question?", opts: ["A) Which company has more revenue", "B) Why is Company A so much more efficient — is it a sustainable structural advantage or temporary?", "C) Which company has more debt", "D) What country are they in"], correct: 1, exp: "The margin gap is the starting point, not the conclusion. The important question is whether Company A's superior margins reflect genuine structural advantages (better technology, premium pricing, proprietary processes) or temporary factors (low competition, unusual pricing conditions, deferred costs). Sustainable margin advantages are worth paying a premium for; temporary ones are not." },
+      { q: "A company's DSO increases from 35 days to 65 days year-over-year. What does this likely indicate?", opts: ["A) The company is growing rapidly", "B) Customers are taking much longer to pay — either customers are facing financial stress, or credit terms have been extended to stimulate sales", "C) The company reduced its prices", "D) Inventory management improved"], correct: 1, exp: "DSO rising from 35 to 65 days means the company is waiting almost twice as long to collect from customers. This could mean customers are under financial pressure and paying late, the company extended credit terms to win sales it couldn't otherwise close, or collections are being managed poorly. All are warning signs. It will show up as reduced operating cash flow even if the income statement looks healthy." },
+      { q: "Debt/EBITDA = 5.5x. Interest coverage = 1.8x. What does this profile suggest?", opts: ["A) A conservatively capitalised business in strong financial health", "B) A highly leveraged business with limited cushion to absorb earnings deterioration before debt service becomes problematic", "C) Excellent metrics — debt is being reduced quickly", "D) The company has no long-term debt"], correct: 1, exp: "5.5x Debt/EBITDA is aggressive leverage — the company owes 5.5 years of current earnings. Interest coverage of 1.8x means operating earnings cover interest payments less than twice over. A 20-30% decline in EBITDA could push coverage below 1.0x, meaning the company couldn't service its debt from operations. This is the profile of a business where any earnings stress creates immediate lender concern." }
+    ]
+  },
+
+  {
+    part: 4,
+    title: "Credit Analysis: How Lenders Think About Risk",
+    read: "5 min read",
+    tool: null,
+    body: `
+<p>When a bank evaluates whether to lend money, they're not asking "will this business succeed?" They're asking a narrower question: "will this borrower repay us — with interest, on schedule — regardless of how well or poorly the business performs?" That shift in framing changes everything about what they look for.</p>
+
+<div class="section-heading">The five Cs of credit</div>
+<p>Traditional credit analysis has long used a framework called the Five Cs: Character, Capacity, Capital, Collateral, and Conditions.</p>
+<p><strong>Character</strong> — does the borrower have a track record of meeting obligations? Have they defaulted before? What do references say? For institutional borrowers, this is rating history and covenant compliance.</p>
+<p><strong>Capacity</strong> — can the business generate enough cash flow to service the debt? DSCR (debt service coverage ratio) is the primary measure. Lenders stress-test this: what does capacity look like if revenue falls 20%?</p>
+<p><strong>Capital</strong> — how much of their own money does the borrower have at risk? A developer with 30% equity in a deal is much more motivated to protect the lender's position than one with 5%. Skin in the game is a fundamental alignment mechanism.</p>
+<p><strong>Collateral</strong> — what assets secure the loan if the borrower defaults? For real estate, the property itself is collateral. The lender needs to know: if I have to sell this, can I recover my principal?</p>
+<p><strong>Conditions</strong> — what are the macro and market conditions surrounding the loan? A hospitality loan made in January 2020 looked different six months later. Lenders assess the environment the borrower will operate in.</p>
+
+<div class="section-heading">Covenant analysis</div>
+<p>Loan covenants are performance conditions the borrower must maintain throughout the loan term. They're the lender's early warning system. Common covenants include minimum DSCR, maximum leverage ratios, and restrictions on additional debt. A covenant breach doesn't mean immediate default — but it triggers the lender's right to renegotiate, require reserves, or accelerate the loan.</p>
+<p>Covenant-lite loans — common in frothy credit markets — have fewer or weaker covenants. They protect borrowers' flexibility but reduce lender protection. When a credit cycle turns, covenant-lite structures often lead to larger eventual losses.</p>
+
+<div class="story-block">
+  <div class="sb-label">How lenders read a financial package</div>
+  <p>A seasoned credit officer looks at a deal package in a specific order: first, the summary of the business and the ask. Then the cash flow statement — actual cash generation, not accounting profit. Then the debt service coverage in a stress scenario. Then the collateral valuation and LTV. The income statement comes later. The balance sheet last. This order reveals the credit officer's priorities: cash first, recovery second, profitability third.</p>
+</div>
+
+<div class="amber-box">
+  <div class="ab-label">What lenders care about most</div>
+  <p>1. Will cash flows cover debt service — in the base case and in a stress scenario?</p>
+  <p>2. If the borrower defaults, what can I recover from collateral?</p>
+  <p>3. Is the borrower motivated to perform (enough skin in the game)?</p>
+  <p>Everything else is secondary.</p>
+</div>`,
+    quiz: [
+      { q: "A lender requires 1.25x DSCR minimum. A property generates $2M NOI with $1.8M annual debt service. Is the covenant met?", opts: ["A) Yes — NOI exceeds debt service", "B) No — DSCR = 2.0/1.8 = 1.11x, below the 1.25x minimum", "C) Yes — DSCR = 1.25x exactly", "D) Cannot be determined without the loan balance"], correct: 1, exp: "DSCR = NOI / Annual Debt Service = $2.0M / $1.8M = 1.11x. This is below the 1.25x covenant minimum. Despite the property generating positive cash flow, the lender's covenant is breached — they have the right to take protective action. This illustrates why covenants are set above 1.0x: even a modest earnings decline can push below covenant from a position that looks comfortable." },
+      { q: "A real estate developer has 35% equity in a deal and a bank has 65% in debt. Why does the high equity percentage comfort the lender?", opts: ["A) It reduces the loan balance the bank must monitor", "B) The developer has significant capital at risk — they lose 35% of the project before the bank loses anything, creating strong alignment with protecting the lender's position", "C) Higher equity means lower taxes", "D) Equity investors have priority in liquidation"], correct: 1, exp: "Equity is the first-loss layer. The developer loses their entire 35% equity investment before the bank loses a dollar. This creates powerful alignment — the developer is highly motivated to manage costs, generate income, and protect the asset because their own money is at risk first. Low equity contribution (high leverage) means the developer has little to lose in a downside scenario — a misaligned structure." },
+      { q: "What is the purpose of a loan covenant that restricts the borrower from taking on additional debt?", opts: ["A) To prevent the company from growing", "B) To protect the existing lender's collateral position and cash flow claim — additional debt would compete for the same repayment sources", "C) To comply with accounting standards", "D) To limit the borrower's tax deductions"], correct: 1, exp: "If a borrower takes on additional debt after receiving a loan, the new creditors also have claims on cash flow and collateral. This dilutes the original lender's position — more obligations compete for the same assets and income. Restricting additional debt protects the original lender from having their security undermined by subsequent borrowing." },
+      { q: "A credit analyst reviews a deal and immediately turns to the cash flow statement before the income statement. Why?", opts: ["A) Cash flow statements are easier to understand", "B) Cash is the only resource that can actually service debt — the income statement can show profit while the business is cash-negative, creating a false picture", "C) Income statements are less reliable under accounting rules", "D) Cash flow statements are required by regulators before income statements"], correct: 1, exp: "Lenders need to know if actual cash will be available to service the loan. The income statement can show profit while the business is cash-flow negative (due to non-cash income, receivables not yet collected, or heavy capex). The cash flow statement strips away accounting conventions and shows what actually moved — and whether the cash to service debt is genuinely there." }
+    ]
+  },
+
+  {
+    part: 4,
+    title: "What Every Number Is Really Saying",
+    read: "5 min read",
+    tool: null,
+    body: `
+<p>The goal of financial literacy isn't to be able to calculate ratios. It's to understand what the numbers are telling you about a business, a deal, or a market — and to ask the right follow-up questions. This final lesson is about developing that instinct.</p>
+
+<div class="section-heading">Numbers never exist alone</div>
+<p>A 25% EBITDA margin means nothing without context. For a software company, it's below average. For a grocery chain, it's extraordinary. For a luxury hotel, it's typical. Every number needs a benchmark: the same company over time, comparable companies in the same industry, or industry standards.</p>
+<p>Trend matters more than level. A company with 15% EBITDA margins that was at 8% three years ago is on a fundamentally different trajectory than one at 15% that was at 22% three years ago. Always ask: is this better or worse than before? Better or worse than peers?</p>
+
+<div class="section-heading">The questions behind the numbers</div>
+<p>Revenue growing at 30%: <em>Is this organic or from acquisitions? Is it sustainable? What's the customer retention rate? Is pricing going up, or just volume?</em></p>
+<p>EBITDA margin contracting: <em>Is this planned investment (more sales headcount) or unplanned cost pressure (supply chain)? Is it temporary or structural? Is management aware and responding?</em></p>
+<p>Debt/EBITDA rising from 3x to 5x: <em>Was this strategic (acquisition) or a consequence of declining EBITDA? What's the covenants situation? What's the debt maturity schedule?</em></p>
+<p>Free cash flow persistently below net income: <em>Why is cash conversion so poor? Are receivables piling up? Is capex being underreported? Is the company overinvesting in working capital?</em></p>
+
+<div class="section-heading">What different readers notice first</div>
+<p>A <strong>lender</strong> opens the financials and goes straight to cash flow and DSCR. They want to know: can this business service its debt in a bad year?</p>
+<p>An <strong>equity investor</strong> goes to revenue growth and EBITDA margin. They want to know: is this business gaining or losing economic power?</p>
+<p>An <strong>operator</strong> goes to gross margin and unit economics. They want to know: is the core product working, before overhead?</p>
+<p>A <strong>deal professional</strong> goes to EBITDA and its quality: is it clean, recurring, growing? What's it worth at a market multiple?</p>
+
+<div class="section-heading">The number that doesn't exist</div>
+<p>The most important thing a set of financials can tell you sometimes isn't in the numbers — it's what's missing. Expenses that should be there and aren't. Revenue that's been pulled forward. Related-party transactions buried in footnotes. Auditor changes. Restatements. The habit of reading financial footnotes and MD&A (management discussion and analysis) — not just the headline numbers — is what separates practitioners from observers.</p>
+
+<div class="highlight-box">
+  <p><strong>The two questions that cut through everything:</strong></p>
+  <p>1. Where is the cash actually going and coming from?</p>
+  <p>2. Is this better or worse than it was — and than comparable businesses are doing?</p>
+</div>`,
+    quiz: [
+      { q: "A company's revenue grows 40% but free cash flow is flat. What's the most important question to ask?", opts: ["A) Why is revenue growing so fast?", "B) Why isn't revenue growth converting to cash — is working capital consuming the growth, or is capex unusually high?", "C) What is the gross margin?", "D) Who are the major customers?"], correct: 1, exp: "Revenue growth without cash flow growth is a red flag that demands explanation. The most likely causes: accounts receivable growing faster than revenue (customers aren't paying), inventory build (cash tied up in stock), or heavy capital expenditure to fund growth. Each has different implications. The question is always: where is the cash going that should be coming in?" },
+      { q: "A company has 35% EBITDA margins in an industry where 20% is average. What are the two most important follow-up questions?", opts: ["A) How many employees does it have and what country is it in?", "B) Is this margin sustainable (structural advantage) and what's the trend — is it improving or declining?", "C) What is the revenue growth rate and dividend history?", "D) What is the share price?"], correct: 1, exp: "Superior margins demand two questions: (1) Sustainability — does this reflect genuine competitive advantage (pricing power, proprietary tech, network effects) or temporary factors (limited competition, unusual market conditions) that will normalise? (2) Trend — are margins expanding (things getting better) or contracting (under pressure)? The combination of sustainable + improving margins is a significant quality signal." },
+      { q: "A company changes its auditor for the third time in 5 years. Why might this concern an investor or lender?", opts: ["A) Auditors always change — this is standard practice", "B) Frequent auditor changes can signal disagreements over accounting treatment, governance issues, or management unwilling to accept auditor findings", "C) Different auditors produce more accurate reports", "D) This indicates the company is growing rapidly"], correct: 1, exp: "Auditor changes, especially frequent ones, are a yellow flag that demands investigation. Auditors change for legitimate reasons (cost, service quality). But repeated changes can signal: management pushing back on auditor findings, aggressive accounting that auditors won't sign off on, or governance problems. This is exactly the kind of footnote-level detail that professional investors read and less experienced analysts miss." },
+      { q: "A lender and an equity investor look at the same set of financials. The lender is satisfied; the equity investor is concerned. What might explain this?", opts: ["A) They are looking at different documents", "B) The business has stable but low cash flows — sufficient to service debt (lender satisfied) but insufficient growth to justify an equity premium (investor concerned)", "C) The equity investor has less information", "D) The lender has a lower return requirement"], correct: 1, exp: "Debt and equity have fundamentally different success criteria. A lender needs enough cash flow to service debt — a stable, modest-return business can be a great credit. An equity investor needs growth and expanding earnings power to justify the equity risk premium they're taking. The same business can be a good loan and a poor equity investment simultaneously." }
+    ]
+  },
+
+  {
+    part: 4,
+    title: "Putting It Together: Reading a Deal Like a Professional",
+    read: "6 min read",
+    tool: null,
+    body: `
+<p>This is the final lesson. Everything we've covered — the three financial statements, valuation, capital markets, institutional investor logic, ratios, and credit analysis — comes together in the moment you open a deal package, an investment memo, or a company's financials for the first time. How do you actually read them?</p>
+
+<div class="section-heading">Start with the story</div>
+<p>Before touching a number, understand the business. What does it do? Who are its customers? What is the competitive dynamic? What problem does it solve? Numbers without context are just noise. The story gives you the hypothesis you'll test with the numbers.</p>
+<p>Ask: does the business model make sense? Is revenue earned in a way that should persist? Are customers locked in or constantly churning? Is pricing power increasing or eroding? Only then open the financials.</p>
+
+<div class="section-heading">The sequence</div>
+<p><strong>1. Revenue trend:</strong> is the top line growing, stable, or declining? At what rate? Is growth accelerating or decelerating?</p>
+<p><strong>2. Gross margin:</strong> what's the core economics of the product or service? Is it improving or under pressure?</p>
+<p><strong>3. EBITDA margin:</strong> what's the operating efficiency? How does it compare to peers? Is the gap between gross and EBITDA margins getting bigger (overhead growing) or smaller (operating leverage)?</p>
+<p><strong>4. Cash flow vs income:</strong> is the income statement backed by real cash? Are receivables growing, inventory building, cash diverging from profit?</p>
+<p><strong>5. Balance sheet:</strong> what's the debt level? Debt/EBITDA? Can the business service its obligations comfortably?</p>
+<p><strong>6. Trend over time:</strong> is each of these metrics improving or deteriorating? Absolute levels matter less than direction.</p>
+
+<div class="section-heading">The questions that separate insight from analysis</div>
+<p>Analysis tells you what the numbers are. Insight asks: <em>why</em> are they this way, and <em>what happens next</em>? A gross margin declining 3 points over 3 years is analysis. Understanding whether that decline is because of competitive pricing pressure (structural, concerning) or raw material cost spikes (cyclical, likely temporary) is insight.</p>
+<p>The best financial professionals develop the ability to look at a set of numbers and immediately feel whether the story is consistent. When revenue is growing but customers are paying slower, someone is being aggressive on credit to buy growth — and that's eventually a problem. When EBITDA is growing but capex is not keeping pace, the asset base is being consumed rather than maintained. These tensions live in the numbers if you know where to look.</p>
+
+<div class="story-block">
+  <div class="sb-label">What being in the room actually means</div>
+  <p>Financial fluency isn't about being the smartest person in the room with numbers. It's about being able to follow the conversation, ask the right question at the right moment, and recognise when something doesn't add up. "Why is cash flow declining if margins are expanding?" or "Your DSO has increased 30 days — who are the customers driving that?" These questions change your role from audience to participant. That's what this was built for.</p>
+</div>
+
+<div class="highlight-box">
+  <p><strong>The five questions to ask about any deal or company:</strong></p>
+  <p>1. Is the revenue real, recurring, and growing?</p>
+  <p>2. Is cash flow backing up the accounting profit?</p>
+  <p>3. Can the business service its debt obligations under stress?</p>
+  <p>4. Is the trend improving or deteriorating versus peers?</p>
+  <p>5. What is the story the numbers are telling — and does it match the story management is telling?</p>
+</div>`,
+    quiz: [
+      { q: "You're reviewing a business and notice revenue grew 25% but accounts receivable grew 60%. What's your first concern?", opts: ["A) The business is growing too fast to manage", "B) Revenue growth is being driven by extended credit terms — customers aren't paying quickly enough for the growth to be as healthy as it appears", "C) The business needs more inventory", "D) Gross margins are probably declining"], correct: 1, exp: "When receivables grow much faster than revenue, it usually means the company is extending more generous credit terms to customers to win or retain business. This inflates revenue without generating real cash. It creates collection risk and masks the true cash quality of the growth. The follow-up: who are these customers, what are their payment terms, and what's the bad debt write-off rate?" },
+      { q: "A company has consistently growing EBITDA but consistently negative free cash flow for 4 years. What are the two most important questions?", opts: ["A) What is the dividend history and who is the auditor", "B) Why is capex so high relative to EBITDA, and is this investment generating returns — or is the asset base deteriorating faster than maintenance can keep up?", "C) What is the employee count and geographic presence", "D) How long has the CEO been in the role"], correct: 1, exp: "Persistent negative FCF despite growing EBITDA means capital expenditure is consuming all operating cash generation and more. Two scenarios: (1) the company is investing heavily in growth (new factories, new markets) — acceptable if returns are measurable; or (2) the existing asset base requires so much maintenance capex that the real earnings are far lower than EBITDA suggests. Four years of the pattern demands an answer." },
+      { q: "Management presents a deal with 20% projected revenue growth annually for 5 years. Your response should be:", opts: ["A) Accept the projection — management knows the business best", "B) Test it: what assumptions drive 20% growth? What is the historical growth rate? What would need to go right? What has gone wrong before?", "C) Reject the deal — high projections are always inflated", "D) Use 20% in your model and apply a sensitivity of +/-5%"], correct: 1, exp: "Management projections should always be tested against: historical performance (has the business ever grown at this rate?), the market (is the addressable market big enough?), the competitive landscape (what's stopping competitors from taking share?), and the assumptions (what specific initiatives drive 20%?). Accepting projections uncritically is how bad deals happen. Rejecting them reflexively means missing good ones. Rigorous interrogation is the right response." },
+      { q: "You have 10 minutes to assess a set of financials before a meeting. In what order do you look?", opts: ["A) Balance sheet, income statement, cash flow statement, footnotes", "B) Revenue trend and growth rate, EBITDA margin vs peers, operating cash flow vs net income, leverage ratio, trend direction", "C) Net income, dividend history, auditor opinion, PE ratio", "D) Gross margin, employee count, geographic revenue split, capex"], correct: 1, exp: "Ten minutes demands a triage approach. Revenue growth tells you momentum. EBITDA margin tells you operational quality. Cash flow vs income tells you accounting quality. Leverage tells you balance sheet risk. Trend direction tells you whether things are getting better or worse. This sequence covers the most important questions in the most efficient order — exactly the skill that separates financial professionals from people who can only read financials slowly." }
+    ]
+  }
+
+];
+
+// ── LIVE TOOLS ────────────────────────────────────────────────────────────────
+const TOOLS = {
+  pl: {
+    title: "P&L Builder",
+    render: () => {
+      return `
+      <div class="live-tool">
+        <div class="lt-header"><div class="lt-tag">Live Tool</div><div class="lt-title">P&L Builder — Build a Real Income Statement</div></div>
+        <div class="lt-body">
+          <p>Adjust the inputs to build an income statement and see how each decision flows through to the bottom line.</p>
+          <div class="lt-row"><div class="lt-label">Revenue</div><input type="range" class="lt-range" id="pl-rev" min="1" max="50" step="0.5" value="20" oninput="updatePL()"><div class="lt-val" id="pl-rev-v">$20M</div></div>
+          <div class="lt-row"><div class="lt-label">COGS (% of revenue)</div><input type="range" class="lt-range" id="pl-cogs" min="10" max="80" step="1" value="55" oninput="updatePL()"><div class="lt-val" id="pl-cogs-v">55%</div></div>
+          <div class="lt-row"><div class="lt-label">Operating expenses ($M)</div><input type="range" class="lt-range" id="pl-opex" min="0.5" max="12" step="0.5" value="4" oninput="updatePL()"><div class="lt-val" id="pl-opex-v">$4M</div></div>
+          <div class="lt-row"><div class="lt-label">Interest expense ($M)</div><input type="range" class="lt-range" id="pl-int" min="0" max="5" step="0.1" value="1" oninput="updatePL()"><div class="lt-val" id="pl-int-v">$1M</div></div>
+          <div class="lt-row"><div class="lt-label">Tax rate</div><input type="range" class="lt-range" id="pl-tax" min="0" max="40" step="1" value="25" oninput="updatePL()"><div class="lt-val" id="pl-tax-v">25%</div></div>
+          <table class="lt-table" id="pl-table" style="margin-top:16px"></table>
+          <div class="lt-note" id="pl-note"></div>
+        </div>
+      </div>`;
+    }
+  },
+  ebitda: {
+    title: "EBITDA Multiples Calculator",
+    render: () => `
+      <div class="live-tool">
+        <div class="lt-header"><div class="lt-tag">Live Tool</div><div class="lt-title">EBITDA Multiples — Enterprise Value Calculator</div></div>
+        <div class="lt-body">
+          <p>Enter an EBITDA figure and adjust the multiple to see how enterprise value changes. Then see what different industries typically pay.</p>
+          <div class="lt-row"><div class="lt-label">Annual EBITDA ($M)</div><input type="range" class="lt-range" id="eb-ebitda" min="1" max="100" step="1" value="15" oninput="updateEBITDA()"><div class="lt-val" id="eb-ebitda-v">$15M</div></div>
+          <div class="lt-row"><div class="lt-label">EV/EBITDA multiple</div><input type="range" class="lt-range" id="eb-mult" min="3" max="25" step="0.5" value="10" oninput="updateEBITDA()"><div class="lt-val" id="eb-mult-v">10.0x</div></div>
+          <div class="lt-row"><div class="lt-label">Net debt ($M)</div><input type="range" class="lt-range" id="eb-debt" min="0" max="80" step="1" value="20" oninput="updateEBITDA()"><div class="lt-val" id="eb-debt-v">$20M</div></div>
+          <div class="lt-grid" id="eb-output" style="margin-top:16px"></div>
+          <table class="lt-table" style="margin-top:18px">
+            <tr><th>Industry</th><th>Typical EV/EBITDA Range</th></tr>
+            <tr><td>Software (SaaS)</td><td class="num">15–30x</td></tr>
+            <tr><td>Luxury Hotels / Resorts</td><td class="num">12–18x</td></tr>
+            <tr><td>Consumer Brands</td><td class="num">10–15x</td></tr>
+            <tr><td>Healthcare Services</td><td class="num">10–14x</td></tr>
+            <tr><td>Industrial / Manufacturing</td><td class="num">6–10x</td></tr>
+            <tr><td>Grocery / Retail</td><td class="num">5–9x</td></tr>
+          </table>
+        </div>
+      </div>`
+  },
+  dcf: {
+    title: "DCF Intuition Tool",
+    render: () => `
+      <div class="live-tool">
+        <div class="lt-header"><div class="lt-tag">Live Tool</div><div class="lt-title">DCF Intuition — How Growth and Discount Rate Drive Value</div></div>
+        <div class="lt-body">
+          <p>See how changes in discount rate and growth assumptions change today's value of future cash flows. This is DCF intuition without the spreadsheet.</p>
+          <div class="lt-row"><div class="lt-label">Year 1 free cash flow ($M)</div><input type="range" class="lt-range" id="dcf-fcf" min="1" max="50" step="0.5" value="10" oninput="updateDCF()"><div class="lt-val" id="dcf-fcf-v">$10M</div></div>
+          <div class="lt-row"><div class="lt-label">Annual growth rate</div><input type="range" class="lt-range" id="dcf-grow" min="0" max="25" step="0.5" value="8" oninput="updateDCF()"><div class="lt-val" id="dcf-grow-v">8%</div></div>
+          <div class="lt-row"><div class="lt-label">Discount rate (required return)</div><input type="range" class="lt-range" id="dcf-disc" min="5" max="25" step="0.5" value="12" oninput="updateDCF()"><div class="lt-val" id="dcf-disc-v">12%</div></div>
+          <div class="lt-row"><div class="lt-label">Terminal growth rate</div><input type="range" class="lt-range" id="dcf-term" min="0" max="5" step="0.25" value="2" oninput="updateDCF()"><div class="lt-val" id="dcf-term-v">2%</div></div>
+          <div class="lt-grid" id="dcf-output" style="margin-top:16px"></div>
+          <div class="lt-note" id="dcf-note"></div>
+        </div>
+      </div>`
+  },
+  rates: {
+    title: "Interest Rate Impact Tool",
+    render: () => `
+      <div class="live-tool">
+        <div class="lt-header"><div class="lt-tag">Live Tool</div><div class="lt-title">Interest Rates — See How Rate Changes Move Asset Values</div></div>
+        <div class="lt-body">
+          <p>Adjust the interest rate and see how it flows through to mortgage payments, bond prices, and asset valuations.</p>
+          <div class="lt-row"><div class="lt-label">Base interest rate</div><input type="range" class="lt-range" id="rt-rate" min="0.5" max="10" step="0.25" value="5" oninput="updateRates()"><div class="lt-val" id="rt-rate-v">5.00%</div></div>
+          <div class="lt-row"><div class="lt-label">Property NOI ($M)</div><input type="range" class="lt-range" id="rt-noi" min="1" max="20" step="0.5" value="5" oninput="updateRates()"><div class="lt-val" id="rt-noi-v">$5M</div></div>
+          <div class="lt-grid lt-grid-2" id="rt-output" style="margin-top:16px"></div>
+          <div class="lt-note" id="rt-note"></div>
+        </div>
+      </div>`
+  },
+  portfolio: {
+    title: "Portfolio Allocation Sandbox",
+    render: () => `
+      <div class="live-tool">
+        <div class="lt-header"><div class="lt-tag">Live Tool</div><div class="lt-title">Portfolio Allocation — Build and Stress Test a Portfolio</div></div>
+        <div class="lt-body">
+          <p>Allocate across asset classes and see estimated return and volatility characteristics. Weights must sum to 100%.</p>
+          <div class="lt-row"><div class="lt-label">Public equities</div><input type="range" class="lt-range" id="pt-eq" min="0" max="100" step="5" value="40" oninput="updatePortfolio()"><div class="lt-val" id="pt-eq-v">40%</div></div>
+          <div class="lt-row"><div class="lt-label">Fixed income (bonds)</div><input type="range" class="lt-range" id="pt-fi" min="0" max="100" step="5" value="25" oninput="updatePortfolio()"><div class="lt-val" id="pt-fi-v">25%</div></div>
+          <div class="lt-row"><div class="lt-label">Private equity / alternatives</div><input type="range" class="lt-range" id="pt-pe" min="0" max="100" step="5" value="20" oninput="updatePortfolio()"><div class="lt-val" id="pt-pe-v">20%</div></div>
+          <div class="lt-row"><div class="lt-label">Real assets (real estate, infra)</div><input type="range" class="lt-range" id="pt-re" min="0" max="100" step="5" value="10" oninput="updatePortfolio()"><div class="lt-val" id="pt-re-v">10%</div></div>
+          <div class="lt-row"><div class="lt-label">Cash / short-term</div><input type="range" class="lt-range" id="pt-ca" min="0" max="100" step="5" value="5" oninput="updatePortfolio()"><div class="lt-val" id="pt-ca-v">5%</div></div>
+          <div class="lt-grid" id="pt-output" style="margin-top:16px"></div>
+          <div class="lt-note" id="pt-note"></div>
+        </div>
+      </div>`
+  },
+  ratios: {
+    title: "Financial Ratio Calculator",
+    render: () => `
+      <div class="live-tool">
+        <div class="lt-header"><div class="lt-tag">Live Tool</div><div class="lt-title">Ratio Calculator — Enter Numbers, Get Instant Analysis</div></div>
+        <div class="lt-body">
+          <p>Enter financial figures and see the key ratios calculated instantly with interpretation.</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
+            <div><div class="lt-label" style="margin-bottom:4px">Revenue ($M)</div><input type="number" class="lt-input" id="ra-rev" value="50" oninput="updateRatios()"></div>
+            <div><div class="lt-label" style="margin-bottom:4px">Gross Profit ($M)</div><input type="number" class="lt-input" id="ra-gp" value="30" oninput="updateRatios()"></div>
+            <div><div class="lt-label" style="margin-bottom:4px">EBITDA ($M)</div><input type="number" class="lt-input" id="ra-ebitda" value="12" oninput="updateRatios()"></div>
+            <div><div class="lt-label" style="margin-bottom:4px">Net Income ($M)</div><input type="number" class="lt-input" id="ra-ni" value="6" oninput="updateRatios()"></div>
+            <div><div class="lt-label" style="margin-bottom:4px">Current Assets ($M)</div><input type="number" class="lt-input" id="ra-ca" value="25" oninput="updateRatios()"></div>
+            <div><div class="lt-label" style="margin-bottom:4px">Current Liabilities ($M)</div><input type="number" class="lt-input" id="ra-cl" value="18" oninput="updateRatios()"></div>
+            <div><div class="lt-label" style="margin-bottom:4px">Total Debt ($M)</div><input type="number" class="lt-input" id="ra-debt" value="40" oninput="updateRatios()"></div>
+            <div><div class="lt-label" style="margin-bottom:4px">Shareholders Equity ($M)</div><input type="number" class="lt-input" id="ra-eq" value="35" oninput="updateRatios()"></div>
+          </div>
+          <div id="ra-output"></div>
+        </div>
+      </div>`
+  }
+};
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let currentLesson = null;
+let quizState = null;
+let completedLessons = new Set();
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+function init() {
+  [0, 1, 2, 3, 4].forEach(part => {
+    const container = document.getElementById('list-' + part);
+    if (!container) return;
+    const partLessons = LESSONS.filter(l => l.part === part);
+    const globalOffset = LESSONS.filter(l => l.part < part).length;
+    container.innerHTML = partLessons.map((l, i) => {
+      const gi = globalOffset + i;
+      const isDone = completedLessons.has(gi);
+      const num = String(gi + 1).padStart(2, '0');
+      return `<button class="lesson-btn${isDone?' done':''}" id="btn-${gi}" onclick="openLesson(${gi})">
+        <div class="lb-left"><span class="lb-num">${num}</span><span class="lb-title">${l.title}</span></div>
+        <div class="lb-right"><span class="lb-check">&#10003;</span><span class="lb-arr">&#8594;</span></div>
+      </button>`;
+    }).join('');
+  });
+}
+
+function openLesson(idx) {
+  currentLesson = idx;
+  quizState = null;
+  const l = LESSONS[idx];
+
+  document.getElementById('home-view').style.display = 'none';
+  const lv = document.getElementById('lesson-view');
+  lv.classList.add('active');
+
+  const dots = LESSONS.map((_, i) => {
+    let cls = 'prog-dot';
+    if (i === idx) cls += ' active';
+    else if (completedLessons.has(i)) cls += ' done';
+    return `<div class="${cls}"></div>`;
+  }).join('');
+  document.getElementById('lesson-progress').innerHTML = dots;
+
+  const partNames = ['Part 1', 'Part 2', 'Part 3', 'Part 4', 'Part 5'];
+  document.getElementById('lesson-meta').textContent = partNames[l.part] + ' · Lesson ' + (idx + 1) + ' of ' + LESSONS.length;
+  document.getElementById('lesson-title').textContent = l.title;
+  document.getElementById('read-time').textContent = l.read;
+  document.getElementById('lesson-body').innerHTML = l.body;
+
+  // Render live tool if present
+  const toolZone = document.getElementById('tool-zone');
+  if (l.tool && TOOLS[l.tool]) {
+    toolZone.innerHTML = TOOLS[l.tool].render();
+    // Init tool after render
+    setTimeout(() => {
+      if (l.tool === 'pl') updatePL();
+      if (l.tool === 'ebitda') updateEBITDA();
+      if (l.tool === 'dcf') updateDCF();
+      if (l.tool === 'rates') updateRates();
+      if (l.tool === 'portfolio') updatePortfolio();
+      if (l.tool === 'ratios') updateRatios();
+    }, 50);
+  } else {
+    toolZone.innerHTML = '';
+  }
+
+  document.getElementById('quiz-zone').innerHTML = '';
+  renderQuiz();
+
+  const navZone = document.getElementById('nav-zone');
+  const next = LESSONS[idx + 1];
+  navZone.innerHTML = next ? `
+    <div class="nl-label">Next lesson</div>
+    <div class="next-lesson" onclick="openLesson(${idx + 1})">
+      <div><div class="nl-label">Up next</div><div class="nl-title">${next.title}</div></div>
+      <div class="nl-arr">&#8594;</div>
+    </div>` : `<div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted)">You've completed all 18 lessons.</div>`;
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goHome() {
+  document.getElementById('lesson-view').classList.remove('active');
+  document.getElementById('home-view').style.display = 'block';
+  init();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── QUIZ ──────────────────────────────────────────────────────────────────────
+function renderQuiz() {
+  const l = LESSONS[currentLesson];
+  if (!l || !l.quiz) return;
+
+  if (!quizState) {
+    quizState = { qs: l.quiz, idx: 0, score: 0, answered: null, done: false };
+  }
+
+  const qz = document.getElementById('quiz-zone');
+  if (!qz) return;
+
+  if (quizState.done) {
+    const pct = Math.round((quizState.score / quizState.qs.length) * 100);
+    const msgs = ['Keep going — every attempt builds the foundation.', 'Good progress — review the explanations and try again.', 'Solid. The concepts are landing.', 'Strong. You have genuine fluency here.'];
+    const mi = pct < 50 ? 0 : pct < 75 ? 1 : pct < 100 ? 2 : 3;
+    completedLessons.add(currentLesson);
+    qz.innerHTML = `
+      <div class="quiz-container">
+        <div class="score-screen">
+          <div class="score-circle"><div class="score-n">${quizState.score}</div><div class="score-d">of ${quizState.qs.length}</div></div>
+          <div class="score-msg">${msgs[mi]}</div>
+          <div class="score-sub">${pct}% — ${quizState.score} correct</div>
+          <div class="btn-row" style="justify-content:center">
+            <button class="btn-ghost" onclick="retakeQuiz()">Retake quiz</button>
+            ${LESSONS[currentLesson + 1] ? `<button class="btn-primary" onclick="openLesson(${currentLesson+1})">Next lesson →</button>` : ''}
+          </div>
+        </div>
+      </div>`;
+    return;
+  }
+
+  const q = quizState.qs[quizState.idx];
+  const opts = q.opts.map((o, i) => {
+    let cls = 'quiz-opt';
+    if (quizState.answered !== null) {
+      cls += ' locked';
+      if (i === q.correct) cls += ' correct';
+      else if (i === quizState.answered) cls += ' wrong';
+    }
+    const letter = ['A','B','C','D'][i];
+    return `<div class="${cls}" onclick="answerQ(${i})"><div class="opt-badge">${letter}</div><div>${o.replace(/^[A-D]\)\s*/,'')}</div></div>`;
+  }).join('');
+
+  const exp = quizState.answered !== null ? `<div class="quiz-exp"><strong>${quizState.answered===q.correct?'Correct.':'Not quite.'}</strong> ${q.exp}</div>` : '';
+  const nextBtn = quizState.answered !== null ? `<div style="padding:16px 24px;background:var(--bg);border-top:1px solid var(--border)"><button class="btn-primary" onclick="nextQ()">${quizState.idx+1<quizState.qs.length?'Next question →':'See my score →'}</button></div>` : '';
+
+  qz.innerHTML = `
+    <div class="quiz-container">
+      <div class="quiz-header">
+        <div class="quiz-header-label">Question ${quizState.idx+1} of ${quizState.qs.length}</div>
+        <div class="quiz-q">${q.q}</div>
+      </div>
+      <div class="quiz-opts">${opts}</div>
+      ${exp}
+      <div class="quiz-counter">Score: ${quizState.score} correct so far</div>
+      ${nextBtn}
+    </div>`;
+}
+
+function answerQ(i) {
+  if (quizState.answered !== null) return;
+  quizState.answered = i;
+  if (i === quizState.qs[quizState.idx].correct) quizState.score++;
+  renderQuiz();
+}
+
+function nextQ() {
+  quizState.idx++;
+  quizState.answered = null;
+  if (quizState.idx >= quizState.qs.length) quizState.done = true;
+  renderQuiz();
+}
+
+function retakeQuiz() {
+  quizState = { qs: LESSONS[currentLesson].quiz, idx: 0, score: 0, answered: null, done: false };
+  renderQuiz();
+}
+
+// ── LIVE TOOL FUNCTIONS ───────────────────────────────────────────────────────
+function updatePL() {
+  const rev = parseFloat(document.getElementById('pl-rev').value);
+  const cogsPct = parseFloat(document.getElementById('pl-cogs').value) / 100;
+  const opex = parseFloat(document.getElementById('pl-opex').value);
+  const interest = parseFloat(document.getElementById('pl-int').value);
+  const taxRate = parseFloat(document.getElementById('pl-tax').value) / 100;
+
+  document.getElementById('pl-rev-v').textContent = '$' + rev.toFixed(1) + 'M';
+  document.getElementById('pl-cogs-v').textContent = (cogsPct * 100).toFixed(0) + '%';
+  document.getElementById('pl-opex-v').textContent = '$' + opex.toFixed(1) + 'M';
+  document.getElementById('pl-int-v').textContent = '$' + interest.toFixed(1) + 'M';
+  document.getElementById('pl-tax-v').textContent = (taxRate * 100).toFixed(0) + '%';
+
+  const cogs = rev * cogsPct;
+  const grossProfit = rev - cogs;
+  const ebit = grossProfit - opex;
+  const ebt = ebit - interest;
+  const tax = ebt > 0 ? ebt * taxRate : 0;
+  const netIncome = ebt - tax;
+
+  const grossMargin = (grossProfit / rev * 100).toFixed(1);
+  const ebitdaMargin = (ebit / rev * 100).toFixed(1); // approximating EBITDA ≈ EBIT for this tool
+  const netMargin = (netIncome / rev * 100).toFixed(1);
+
+  const fmt = (n) => (n >= 0 ? '+$' : '-$') + Math.abs(n).toFixed(1) + 'M';
+  const cls = (n) => n >= 0 ? 'pos' : 'neg';
+
+  document.getElementById('pl-table').innerHTML = `
+    <tr><th>Line Item</th><th>Amount</th><th>% of Revenue</th></tr>
+    <tr><td class="bold">Revenue</td><td class="pos num">$${rev.toFixed(1)}M</td><td class="num">100%</td></tr>
+    <tr><td>Cost of Goods Sold</td><td class="neg num">-$${cogs.toFixed(1)}M</td><td class="num">${(cogsPct*100).toFixed(0)}%</td></tr>
+    <tr><td class="bold">Gross Profit</td><td class="${cls(grossProfit)} num bold">$${grossProfit.toFixed(1)}M</td><td class="num">${grossMargin}%</td></tr>
+    <tr><td>Operating Expenses</td><td class="neg num">-$${opex.toFixed(1)}M</td><td class="num">${(opex/rev*100).toFixed(1)}%</td></tr>
+    <tr><td class="bold">Operating Income (EBIT)</td><td class="${cls(ebit)} num bold">$${ebit.toFixed(1)}M</td><td class="num">${ebitdaMargin}%</td></tr>
+    <tr><td>Interest Expense</td><td class="neg num">-$${interest.toFixed(1)}M</td><td></td></tr>
+    <tr><td>Taxes</td><td class="neg num">-$${tax.toFixed(1)}M</td><td></td></tr>
+    <tr><td class="bold">Net Income</td><td class="${cls(netIncome)} num bold">$${netIncome.toFixed(1)}M</td><td class="num">${netMargin}%</td></tr>`;
+
+  document.getElementById('pl-note').textContent =
+    netIncome >= 0
+      ? `Gross margin: ${grossMargin}% | EBIT margin: ${ebitdaMargin}% | Net margin: ${netMargin}%`
+      : `Net loss of $${Math.abs(netIncome).toFixed(1)}M. Interest expense is consuming ${(interest/ebit*100).toFixed(0)}% of operating income.`;
+}
+
+function updateEBITDA() {
+  const ebitda = parseFloat(document.getElementById('eb-ebitda').value);
+  const mult = parseFloat(document.getElementById('eb-mult').value);
+  const debt = parseFloat(document.getElementById('eb-debt').value);
+
+  document.getElementById('eb-ebitda-v').textContent = '$' + ebitda.toFixed(0) + 'M';
+  document.getElementById('eb-mult-v').textContent = mult.toFixed(1) + 'x';
+  document.getElementById('eb-debt-v').textContent = '$' + debt.toFixed(0) + 'M';
+
+  const ev = ebitda * mult;
+  const equityVal = ev - debt;
+  const debtToEBITDA = debt / ebitda;
+
+  document.getElementById('eb-output').innerHTML = `
+    <div class="lt-metric"><div class="lt-metric-label">Enterprise Value</div><div class="lt-metric-val">$${ev.toFixed(0)}M</div></div>
+    <div class="lt-metric"><div class="lt-metric-label">Equity Value (EV − Debt)</div><div class="lt-metric-val ${equityVal>0?'positive':'negative'}">$${equityVal.toFixed(0)}M</div></div>
+    <div class="lt-metric"><div class="lt-metric-label">Debt / EBITDA</div><div class="lt-metric-val ${debtToEBITDA<4?'positive':debtToEBITDA<6?'neutral':'negative'}">${debtToEBITDA.toFixed(1)}x</div></div>`;
+}
+
+function updateDCF() {
+  const fcf1 = parseFloat(document.getElementById('dcf-fcf').value);
+  const grow = parseFloat(document.getElementById('dcf-grow').value) / 100;
+  const disc = parseFloat(document.getElementById('dcf-disc').value) / 100;
+  const termGrow = parseFloat(document.getElementById('dcf-term').value) / 100;
+
+  document.getElementById('dcf-fcf-v').textContent = '$' + fcf1.toFixed(1) + 'M';
+  document.getElementById('dcf-grow-v').textContent = (grow * 100).toFixed(1) + '%';
+  document.getElementById('dcf-disc-v').textContent = (disc * 100).toFixed(1) + '%';
+  document.getElementById('dcf-term-v').textContent = (termGrow * 100).toFixed(2) + '%';
+
+  if (disc <= termGrow) {
+    document.getElementById('dcf-output').innerHTML = `<div class="lt-metric" style="grid-column:span 3"><div class="lt-metric-label">Error</div><div class="lt-metric-val negative">Discount rate must exceed terminal growth rate</div></div>`;
+    return;
+  }
+
+  let pv5 = 0;
+  let cf = fcf1;
+  for (let y = 1; y <= 5; y++) {
+    pv5 += cf / Math.pow(1 + disc, y);
+    cf *= (1 + grow);
+  }
+
+  const terminalFCF = cf; // year 6 FCF
+  const terminalValue = terminalFCF / (disc - termGrow);
+  const pvTerminal = terminalValue / Math.pow(1 + disc, 5);
+  const totalPV = pv5 + pvTerminal;
+  const termPct = Math.round(pvTerminal / totalPV * 100);
+
+  document.getElementById('dcf-output').innerHTML = `
+    <div class="lt-metric"><div class="lt-metric-label">PV of 5-yr Cash Flows</div><div class="lt-metric-val">$${pv5.toFixed(1)}M</div></div>
+    <div class="lt-metric"><div class="lt-metric-label">PV of Terminal Value</div><div class="lt-metric-val">$${pvTerminal.toFixed(1)}M</div></div>
+    <div class="lt-metric"><div class="lt-metric-label">Total Enterprise Value</div><div class="lt-metric-val positive">$${totalPV.toFixed(1)}M</div></div>`;
+
+  document.getElementById('dcf-note').textContent =
+    `Terminal value is ${termPct}% of total value. Implied EV/FCF multiple: ${(totalPV/fcf1).toFixed(1)}x. ${termPct > 75 ? 'High terminal value dependency — small assumption changes have large impact.' : 'Reasonable terminal value weighting.'}`;
+}
+
+function updateRates() {
+  const rate = parseFloat(document.getElementById('rt-rate').value);
+  const noi = parseFloat(document.getElementById('rt-noi').value);
+
+  document.getElementById('rt-rate-v').textContent = rate.toFixed(2) + '%';
+  document.getElementById('rt-noi-v').textContent = '$' + noi.toFixed(1) + 'M';
+
+  // Cap rate typically runs 150-250bps above risk-free rate for real estate
+  const capRate = rate + 2.0; // simplified spread
+  const propValue = noi / (capRate / 100);
+
+  // Mortgage on $500K home
+  const mortgageRate = rate + 2.5; // mortgage spread
+  const monthlyRate = (mortgageRate / 100) / 12;
+  const n = 360; // 30 years
+  const loanAmt = 500000;
+  const monthlyPayment = loanAmt * (monthlyRate * Math.pow(1 + monthlyRate, n)) / (Math.pow(1 + monthlyRate, n) - 1);
+
+  // Bond — 10yr at old 4% coupon
+  const couponRate = 0.04;
+  const faceValue = 1000;
+  const bondYield = rate / 100;
+  let bondPrice = 0;
+  for (let i = 1; i <= 10; i++) {
+    bondPrice += (couponRate * faceValue) / Math.pow(1 + bondYield, i);
+  }
+  bondPrice += faceValue / Math.pow(1 + bondYield, 10);
+
+  document.getElementById('rt-output').innerHTML = `
+    <div class="lt-metric"><div class="lt-metric-label">Implied Cap Rate (RE)</div><div class="lt-metric-val">${capRate.toFixed(2)}%</div></div>
+    <div class="lt-metric"><div class="lt-metric-label">Property Value (at cap rate)</div><div class="lt-metric-val">$${(propValue/1000000).toFixed(1)}M</div></div>
+    <div class="lt-metric"><div class="lt-metric-label">Mortgage Rate (30yr)</div><div class="lt-metric-val">${mortgageRate.toFixed(2)}%</div></div>
+    <div class="lt-metric"><div class="lt-metric-label">Monthly Payment ($500K loan)</div><div class="lt-metric-val">$${Math.round(monthlyPayment).toLocaleString()}</div></div>
+    <div class="lt-metric"><div class="lt-metric-label">4% Bond Price (10yr)</div><div class="lt-metric-val ${bondPrice<1000?'negative':bondPrice>1000?'positive':'neutral'}">$${bondPrice.toFixed(0)}</div></div>
+    <div class="lt-metric"><div class="lt-metric-label">Bond Premium/Discount</div><div class="lt-metric-val ${bondPrice<1000?'negative':'positive'}">${bondPrice>1000?'+':''}$${(bondPrice-1000).toFixed(0)}</div></div>`;
+
+  document.getElementById('rt-note').textContent =
+    `At ${rate.toFixed(2)}% rates: a $500K mortgage costs $${Math.round(monthlyPayment).toLocaleString()}/month. A $5M NOI property is worth $${(propValue/1000000).toFixed(1)}M at the implied ${capRate.toFixed(2)}% cap rate. Bonds issued at 4% are now priced at $${bondPrice.toFixed(0)} (${bondPrice>1000?'premium':'discount'} to face value).`;
+}
+
+function updatePortfolio() {
+  const eq = parseFloat(document.getElementById('pt-eq').value);
+  const fi = parseFloat(document.getElementById('pt-fi').value);
+  const pe = parseFloat(document.getElementById('pt-pe').value);
+  const re = parseFloat(document.getElementById('pt-re').value);
+  const ca = parseFloat(document.getElementById('pt-ca').value);
+
+  document.getElementById('pt-eq-v').textContent = eq + '%';
+  document.getElementById('pt-fi-v').textContent = fi + '%';
+  document.getElementById('pt-pe-v').textContent = pe + '%';
+  document.getElementById('pt-re-v').textContent = re + '%';
+  document.getElementById('pt-ca-v').textContent = ca + '%';
+
+  const total = eq + fi + pe + re + ca;
+
+  // Approximate return and volatility assumptions
+  const returns = { eq: 9, fi: 4, pe: 13, re: 7, ca: 2 };
+  const vols = { eq: 16, fi: 6, pe: 20, re: 12, ca: 0.5 };
+
+  const w = { eq: eq/100, fi: fi/100, pe: pe/100, re: re/100, ca: ca/100 };
+  const expectedReturn = (w.eq * returns.eq + w.fi * returns.fi + w.pe * returns.pe + w.re * returns.re + w.ca * returns.ca);
+  // Simplified portfolio vol (not accounting for correlation — illustrative)
+  const portVol = Math.sqrt(
+    Math.pow(w.eq * vols.eq, 2) + Math.pow(w.fi * vols.fi, 2) +
+    Math.pow(w.pe * vols.pe, 2) + Math.pow(w.re * vols.re, 2) + Math.pow(w.ca * vols.ca, 2)
+  );
+  const sharpe = (expectedReturn - 2) / portVol; // 2% risk-free rate
+
+  const illiquidPct = pe + re;
+
+  document.getElementById('pt-output').innerHTML = `
+    <div class="lt-metric"><div class="lt-metric-label">Allocation Total</div><div class="lt-metric-val ${Math.abs(total-100)<0.1?'positive':'negative'}">${total.toFixed(0)}%</div></div>
+    <div class="lt-metric"><div class="lt-metric-label">Expected Return (est.)</div><div class="lt-metric-val">${expectedReturn.toFixed(1)}%</div></div>
+    <div class="lt-metric"><div class="lt-metric-label">Est. Volatility</div><div class="lt-metric-val">${portVol.toFixed(1)}%</div></div>
+    <div class="lt-metric"><div class="lt-metric-label">Sharpe Ratio (est.)</div><div class="lt-metric-val ${sharpe>0.5?'positive':sharpe>0.3?'neutral':'negative'}">${sharpe.toFixed(2)}</div></div>
+    <div class="lt-metric"><div class="lt-metric-label">Illiquid Allocation</div><div class="lt-metric-val ${illiquidPct<=40?'positive':illiquidPct<=60?'neutral':'negative'}">${illiquidPct.toFixed(0)}%</div></div>`;
+
+  document.getElementById('pt-note').textContent =
+    Math.abs(total - 100) > 0.1
+      ? `Allocations sum to ${total}% — must equal 100% to be valid.`
+      : `Estimated figures based on long-run historical averages. Actual results vary. ${illiquidPct > 50 ? 'High illiquid allocation — appropriate only for investors with long time horizons and no near-term liquidity needs.' : ''}`;
+}
+
+function updateRatios() {
+  const rev = parseFloat(document.getElementById('ra-rev').value) || 0;
+  const gp = parseFloat(document.getElementById('ra-gp').value) || 0;
+  const ebitda = parseFloat(document.getElementById('ra-ebitda').value) || 0;
+  const ni = parseFloat(document.getElementById('ra-ni').value) || 0;
+  const ca = parseFloat(document.getElementById('ra-ca').value) || 0;
+  const cl = parseFloat(document.getElementById('ra-cl').value) || 0;
+  const debt = parseFloat(document.getElementById('ra-debt').value) || 0;
+  const eq = parseFloat(document.getElementById('ra-eq').value) || 0;
+
+  const grossMargin = rev > 0 ? (gp / rev * 100).toFixed(1) + '%' : 'N/A';
+  const ebitdaMargin = rev > 0 ? (ebitda / rev * 100).toFixed(1) + '%' : 'N/A';
+  const netMargin = rev > 0 ? (ni / rev * 100).toFixed(1) + '%' : 'N/A';
+  const currentRatio = cl > 0 ? (ca / cl).toFixed(2) + 'x' : 'N/A';
+  const debtEBITDA = ebitda > 0 ? (debt / ebitda).toFixed(2) + 'x' : 'N/A';
+  const roe = eq > 0 ? (ni / eq * 100).toFixed(1) + '%' : 'N/A';
+  const debtEq = eq > 0 ? (debt / eq).toFixed(2) + 'x' : 'N/A';
+
+  const ratioClass = (val, goodThreshold, warnThreshold, higherIsBetter=true) => {
+    if (val === 'N/A') return '';
+    const n = parseFloat(val);
+    if (higherIsBetter) return n >= goodThreshold ? 'positive' : n >= warnThreshold ? 'neutral' : 'negative';
+    return n <= goodThreshold ? 'positive' : n <= warnThreshold ? 'neutral' : 'negative';
+  };
+
+  document.getElementById('ra-output').innerHTML = `
+    <table class="lt-table">
+      <tr><th>Ratio</th><th>Value</th><th>Signal</th></tr>
+      <tr><td>Gross Margin</td><td class="${ratioClass(grossMargin,40,20)} num">${grossMargin}</td><td style="font-size:11px;color:var(--muted)">Core product economics</td></tr>
+      <tr><td>EBITDA Margin</td><td class="${ratioClass(ebitdaMargin,20,10)} num">${ebitdaMargin}</td><td style="font-size:11px;color:var(--muted)">Operating efficiency</td></tr>
+      <tr><td>Net Margin</td><td class="${ratioClass(netMargin,10,3)} num">${netMargin}</td><td style="font-size:11px;color:var(--muted)">Bottom line profitability</td></tr>
+      <tr><td>Current Ratio</td><td class="${ratioClass(currentRatio,1.5,1.0)} num">${currentRatio}</td><td style="font-size:11px;color:var(--muted)">Short-term liquidity</td></tr>
+      <tr><td>Debt / EBITDA</td><td class="${ratioClass(debtEBITDA,3,5,false)} num">${debtEBITDA}</td><td style="font-size:11px;color:var(--muted)">Leverage (lower = safer)</td></tr>
+      <tr><td>Debt / Equity</td><td class="${ratioClass(debtEq,1,2.5,false)} num">${debtEq}</td><td style="font-size:11px;color:var(--muted)">Capital structure</td></tr>
+      <tr><td>Return on Equity</td><td class="${ratioClass(roe,15,8)} num">${roe}</td><td style="font-size:11px;color:var(--muted)">Profit on shareholders capital</td></tr>
+    </table>`;
+}
+
+init();
+</script>
+</body>
+</html>
